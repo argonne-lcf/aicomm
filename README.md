@@ -11,7 +11,6 @@ The figure below illustrates a simple model of how DLComm can form different com
 <img src="tools/DLcomm_modes_readme.png" style="width: 95%;">
 <img src="tools/DLcomm_logo.gif" style="width: 25%;">
 
-
 ## Installation and running DLCOMM
 
 Requires Python 3.9-3.13 (hydra-core 1.3.x does not start on Python 3.14).
@@ -25,44 +24,18 @@ pip install git+https://github.com/argonne-lcf/DLcomm_benchmark.git
 The example configs live in `examples/` in this repository, so clone it to get them.
 `dlcomm` needs a config to start (`dlcomm --help` alone fails, by Hydra design):
 
-```bash
-dlcomm --config-path=examples/10_ulyss --config-name=10_ulyss_nccl --cfg job   # parse only
-```
-
-### ALCF Polaris
-
-A plain `pip install dlcomm` on Polaris gives a CUDA 13 PyTorch build and an mpi4py
-with its own bundled MPI instead of Cray MPICH. Use the install script instead:
+### ALCF Installation
 
 ```bash
-bash scripts/install_dlcomm_polaris.sh <venv_dir> pypi   # or: git (current master)
-PYBASE=/path/to/python3.12 bash scripts/install_dlcomm_polaris.sh <venv_dir> pypi
+module load frameworks
+
+export DLCOMM_INSTALL_PATH=/path_to/dlcomm-install-dir
+
+python -m pip install --target "$DLCOMM_INSTALL_PATH" dlcomm
+
+export PYTHONPATH="$DLCOMM_INSTALL_PATH${PYTHONPATH:+:$PYTHONPATH}"
+export PATH="$DLCOMM_INSTALL_PATH/bin:$PATH"
 ```
-
-It installs torch from the PyTorch cu128 index, builds mpi4py from source against
-Cray MPICH (with the `darshan` module unloaded, whose libdarshan needs a Cray MPICH
-library that is no longer shipped), installs dlcomm, and checks the imports. `PYBASE`
-must be a Python 3.9-3.13 with development headers (`Python.h`). Set
-`DLCOMM_EXAMPLE_YAML=<clone>/examples/10_ulyss/10_ulyss_nccl.yaml` to also check that a
-config loads.
-
-The C++ layers (`dl_comm/ccl/ccl_bench.cpp`, `dl_comm/transfer/pci_fixed_cuda.cu`) are
-not in the wheel; build them from a clone. The pip `nvidia-nccl` package ships only
-`libnccl.so.2`, so give the linker a `libnccl.so` link first:
-
-```bash
-NCCL_ROOT=$(ls -d <venv>/lib/python3.*/site-packages/nvidia/nccl)
-CUDA_HOME=/soft/compilers/cudatoolkit/cuda-12.8.1
-mkdir -p nccl_link && ln -sfn $NCCL_ROOT/lib/libnccl.so.2 nccl_link/libnccl.so
-mpicxx -std=c++17 -O2 -x c++ -DDLCOMM_NCCL dl_comm/ccl/ccl_bench.cpp -I$CUDA_HOME/include -I$NCCL_ROOT/include \
-  -L$CUDA_HOME/lib64 -Lnccl_link -lcudart -lnccl -Wl,-rpath,$NCCL_ROOT/lib -Wl,-rpath,$CUDA_HOME/lib64 -o ccl_bench
-$CUDA_HOME/bin/nvcc -std=c++17 -O2 -ccbin=$(command -v mpicxx) dl_comm/transfer/pci_fixed_cuda.cu -o pci_fixed
-```
-
-torchcomms is not on PyPI (only a 0.0.1 placeholder). If you expose a source-built
-torchcomms to the venv by symlinking, link its `torchcomms-<ver>.dist-info` as well as
-`torchcomms/`: backends are discovered through the dist-info entry points, and without it
-`new_comm("nccl")` fails with `failed to find backend nccl`.
 
 ## Running the benchmark
 
@@ -168,11 +141,13 @@ across-node-allreduce:
 DLcomm supports AMD's ROCm Collective Communications Library (RCCL) for AMD GPU systems. The `examples/8_rccl_pytorch/` directory demonstrates comprehensive collective communication testing with RCCL backend.
 
 **Key Features:**
+
 - **All Collective Operations**: Tests 10 different collective operations (allreduce, allgather, reducescatter, broadcast, reduce, alltoall, alltoallsingle, gather, scatter, barrier)
 - **RCCL Backend**: Uses `ccl_backend: nccl` for RCCL integration with PyTorch
 - **AMD GPU Optimized**: Configured for AMD GPU systems with ROCm
 
 **Job Script Requirements:**
+
 ```bash
 # Environment modules
 module load miniforge3/23.11.0-0
@@ -195,11 +170,13 @@ srun --ntasks=16 --export=ALL --cpu-bind=threads \
 DLcomm provides experimental support for JAX framework with limited collective operations. The `examples/9_rccl_jax/` directory demonstrates JAX integration.
 
 **Current Limitations:**
+
 - **Experimental Status**: JAX support is under active development
 - **Limited Collectives**: Only 2 collective operations currently supported (allreduce, allgather)
 - **Verification Disabled**: Correctness verification is turned off (`verify_correctness: off`)
 
 **JAX Configuration:**
+
 ```yaml
 framework        : jax
 ccl_backend      : nccl
@@ -208,6 +185,7 @@ order_of_run: [allreduce-jax, allgather-jax]
 ```
 
 **JAX Job Script Requirements:**
+
 ```bash
 # JAX-specific environment setup
 eval "$(/sw/frontier/miniforge3/23.11.0-0/bin/conda shell.bash hook)"
@@ -227,14 +205,6 @@ srun --ntasks=16 --gpus-per-task=1 --cpus-per-task=1 --export=ALL \
 
 **Note**: JAX support is experimental and may have limitations compared to PyTorch. Only allreduce and allgather operations are currently implemented.
 
-### Important Note for PyTorch Users
-
-**Backend Naming**: The `ccl_backend` field naming depends on your PyTorch version:
-
-- **PyTorch < 2.7**: Use `ccl_backend: ccl` for Intel oneCCL
-- **PyTorch 2.7+**: Use `ccl_backend: xccl` for Intel oneCCL
-
-Make sure to use the correct backend name for your PyTorch version to avoid initialization errors.
 
 ## Correctness Verification
 
@@ -245,29 +215,10 @@ DLComm includes built-in correctness verification for all collective operations.
 - **Detailed Diagnostics**: Failed verifications include iteration number and specific rank information
 - **Comprehensive Coverage**: All collective operations (AllReduce, AllGather, ReduceScatter, etc.) are validated
 
-
 ## Cross-layer comparison
 
-`dl_comm.analysis.compare_layers` places OSU/MPI, C++ oneCCL, C++ SYCL transfer,
-torch.distributed and torchcomms side by side for the same operation and message size.
+`dl_comm.analysis.compare_layers` places OSU/MPI, C++ oneCCL, C++ SYCL transfer, torch.distributed and torchcomms side by side for the same operation and message size.
 
-**OSU figures are not directly comparable to the other layers.** OSU Micro-Benchmarks
-allocate host buffers and move data through the host path, while DLcomm's oneCCL,
-torch.distributed and torchcomms layers allocate device buffers and move data
-device-to-device. The two measure different paths, so a ratio between them mixes
-interconnect performance with PCIe transfer cost.
-
-The comparison tool therefore labels each row with its buffer placement and refuses to
-compute a ratio across placements, reporting instead:
-
-```
-not compared:
-  OSU / MPI (host) vs C++ CCL (device): different memory, no ratio computed
-```
-
-OSU rows are useful as a host-path reference point and as an independent check on
-trends, not as an absolute bound on the device-path layers. A host-buffer DLcomm
-configuration is required before any OSU-to-DLcomm ratio can be stated.
 
 ## How to contribute
 

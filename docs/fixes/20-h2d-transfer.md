@@ -5,9 +5,9 @@
 
 ## Why
 
-DLcomm measures collectives, which move data device-to-device. The host-device
+AIComm measures collectives, which move data device-to-device. The host-device
 link is not exercised, so a degraded PCIe path is invisible to every existing
-DLcomm metric while still slowing real training. Causes seen in practice:
+AIComm metric while still slowing real training. Causes seen in practice:
 
 * a rank bound to a CPU core on a NUMA node remote from its GPU,
 * a link trained below full width or at a lower generation,
@@ -76,7 +76,7 @@ a limitation can be localised.
 | Layer | Mechanism | Status |
 | --- | --- | --- |
 | SYCL (C++) | the reference `pci.cpp`, compiled with `icpx -fsycl` | available |
-| PyTorch | `dl_comm.transfer.measure` via `tensor.copy_` | implemented |
+| PyTorch | `aicomm.transfer.measure` via `tensor.copy_` | implemented |
 | torchcomms | same path, torchcomms build | pending the 0.3.0 build |
 | OSU | — | **not available**, see below |
 
@@ -90,7 +90,7 @@ than a host-to-host number relabelled as H2D.
 ## Usage
 
 ```python
-from dl_comm.transfer import measure, format_table
+from aicomm.transfer import measure, format_table
 
 results = measure(torch, device, nbytes=1 << 30, iterations=10,
                   pinned=True, dist=dist, world_size=world_size)

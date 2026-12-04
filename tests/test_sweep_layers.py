@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 # allow an explicit override, so the suite runs from either location instead
 # of silently failing all 29 tests on a path that does not exist here.
 _CANDIDATES = [
-    Path(os.environ["DLCOMM_SWEEP"]) if os.environ.get("DLCOMM_SWEEP") else None,
+    Path(os.environ["AICOMM_SWEEP"]) if os.environ.get("AICOMM_SWEEP") else None,
     HERE.parent / "examples" / "21_cuda_layer_sweeps" / "sweep_layers_cuda.sh",
     HERE.parent / "code" / "21_cuda_layer_sweeps" / "sweep_layers_cuda.sh",
 ]
@@ -156,13 +156,13 @@ class SweepHarness(unittest.TestCase):
         env = dict(os.environ)
         env.update(
             PATH=f"{self.w/'bin'}:{env['PATH']}",
-            DLCOMM_WORKDIR=str(self.w),
-            DLCOMM_NNODES=nodes,
-            DLCOMM_GPUS_PER_NODE="4",
-            DLCOMM_RUN_DIR=str(self.run),
-            DLCOMM_LAYERS=layers,
-            DLCOMM_QUICK="1",
-            DLCOMM_PYTHON=str(self.w / "python_stub"),
+            AICOMM_WORKDIR=str(self.w),
+            AICOMM_NNODES=nodes,
+            AICOMM_GPUS_PER_NODE="4",
+            AICOMM_RUN_DIR=str(self.run),
+            AICOMM_LAYERS=layers,
+            AICOMM_QUICK="1",
+            AICOMM_PYTHON=str(self.w / "python_stub"),
         )
         env.pop("PBS_NODEFILE", None)
         if extra_env:
@@ -190,12 +190,12 @@ class TestLauncherResolution(SweepHarness):
 
     def test_fails_loudly_when_no_launcher(self):
         # Keep a usable PATH (bash itself must still resolve) and block only
-        # the launcher: DLCOMM_MPIEXEC takes precedence over discovery, so a
+        # the launcher: AICOMM_MPIEXEC takes precedence over discovery, so a
         # bad value here is exactly the "no launcher" condition.
         env = dict(os.environ)
-        env.update(PATH="/usr/bin:/bin", DLCOMM_WORKDIR=str(self.w),
-                   DLCOMM_NNODES="1", DLCOMM_RUN_DIR=str(self.run),
-                   DLCOMM_LAYERS="osu", DLCOMM_MPIEXEC="/nonexistent/mpiexec")
+        env.update(PATH="/usr/bin:/bin", AICOMM_WORKDIR=str(self.w),
+                   AICOMM_NNODES="1", AICOMM_RUN_DIR=str(self.run),
+                   AICOMM_LAYERS="osu", AICOMM_MPIEXEC="/nonexistent/mpiexec")
         p = subprocess.run(["bash", str(SWEEP)], capture_output=True,
                            text=True, env=env, timeout=120)
         self.assertNotEqual(p.returncode, 0)

@@ -1,4 +1,4 @@
-# DLcomm benchmark test suite
+# AIComm benchmark test suite
 
 The suite is split by what it needs to run. Everything here runs on a login
 node or in CI: no GPU, no job allocation, no MPI launcher.
@@ -40,5 +40,5 @@ regressed to being decorative.
 ## Dependencies
 
 `torch` (CPU build is sufficient) and `pytest`. `mpi4py` with a working MPI
-runtime is required because `dl_comm.timer` imports it at module scope. On a
+runtime is required because `aicomm.timer` imports it at module scope. On a
 machine without a system MPI, `pip install mpi4py openmpi` provides both.

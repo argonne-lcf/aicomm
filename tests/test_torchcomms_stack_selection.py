@@ -4,7 +4,7 @@ The torchcomms layer is only meaningful when the intended build is the one that
 actually gets imported. Selection happens in shell, before Python starts, so it
 is tested by running the selector block directly.
 
-`DLCOMM_TC_STACK` takes two values:
+`AICOMM_TC_STACK` takes two values:
 
   frameworks  the module-provided torchcomms 0.1.0 (default)
   local       the 0.3.0 build under this project's stacks/ directory
@@ -34,7 +34,7 @@ def _selector(tmp_path, value, make_local=True):
         (local_stack / "pytorch").mkdir(parents=True, exist_ok=True)
 
     script = f"""
-        TC_STACK="${{DLCOMM_TC_STACK:-frameworks}}"
+        TC_STACK="${{AICOMM_TC_STACK:-frameworks}}"
         LOCAL_STACK={local_stack}
         TC03_TC="$LOCAL_STACK/torchcomms"
         TC03_TORCH="$LOCAL_STACK/pytorch"
@@ -52,9 +52,9 @@ def _selector(tmp_path, value, make_local=True):
     """
     env = dict(os.environ)
     if value is None:
-        env.pop("DLCOMM_TC_STACK", None)
+        env.pop("AICOMM_TC_STACK", None)
     else:
-        env["DLCOMM_TC_STACK"] = value
+        env["AICOMM_TC_STACK"] = value
 
     proc = subprocess.run(["bash", "-c", script], capture_output=True, text=True, env=env)
     out = {

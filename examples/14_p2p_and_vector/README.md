@@ -37,7 +37,7 @@ count and the wrong distribution, which an even split would not detect.
 
 ## Watchdog
 
-The jobscript sets `DLCOMM_WATCHDOG=600`. On expiry every rank's Python stack
+The jobscript sets `AICOMM_WATCHDOG=600`. On expiry every rank's Python stack
 is dumped through `faulthandler` and the job exits non-zero. Without it, a
 `sendrecv_async` deadlock consumes the full walltime and produces no diagnostic
 output. This is the mechanism that located the deadlock to an exact line; see

@@ -3,7 +3,7 @@
 **Status:** fixed; confirmed on hardware (job 8824234)
 
 **Severity:** high — reported across-node bandwidth was wrong by a factor of `nodes / devices_per_node`
-**Files:** `dl_comm/analysis/bandwidth.py`
+**Files:** `aicomm/analysis/bandwidth.py`
 **Tests:** `tests/test_bandwidth.py`
 
 ## The defect

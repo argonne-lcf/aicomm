@@ -48,7 +48,7 @@ if world < 2:
     raise SystemExit(
         f"rank {rank}: world size {world} -- no global size in the "
         "environment. Launch through pals_env.sh, which derives WORLD_SIZE "
-        "from PALS_LOCAL_SIZE and DLCOMM_NNODES."
+        "from PALS_LOCAL_SIZE and AICOMM_NNODES."
     )
 
 os.environ.setdefault("RANK", str(rank))
@@ -92,16 +92,16 @@ from torch.distributed import TCPStore  # noqa: E402
 #     new_comm("rcclx", device, name="main_comm")
 # Passing an externally built TCPStore segfaulted all 12 ranks during
 # bootstrap (job 8824754). Let the library create its own.
-_use_store = os.environ.get("DLCOMM_TC_STORE", "0") == "1"
+_use_store = os.environ.get("AICOMM_TC_STORE", "0") == "1"
 if _use_store:
     store = TCPStore(os.environ["MASTER_ADDR"], int(os.environ["MASTER_PORT"]),
                      world, rank == 0)
-    comm = tc.new_comm("xccl", dev, "dlcomm-probe", store=store)
+    comm = tc.new_comm("xccl", dev, "aicomm-probe", store=store)
 else:
     print(f"rank {rank}: calling new_comm(xccl, {dev}) "
           f"visible_xpus={torch.xpu.device_count()} "
           f"mask={os.environ.get('ZE_AFFINITY_MASK', 'unset')} ...", flush=True)
-    comm = tc.new_comm(backend="xccl", device=dev, name="dlcomm-probe")
+    comm = tc.new_comm(backend="xccl", device=dev, name="aicomm-probe")
 print(f"rank {rank}: new_comm returned", flush=True)
 
 N = 1024
@@ -174,7 +174,7 @@ def _sendrecv_async():
 
 
 probe("send_recv_async", _sendrecv_async)
-if os.environ.get("DLCOMM_TC_SPLIT", "0") == "1":
+if os.environ.get("AICOMM_TC_SPLIT", "0") == "1":
     probe("split", lambda: comm.split([0], "probe-split"))
 
 if rank == 0:
@@ -233,7 +233,7 @@ def _bench(op, call, nbytes, moved_multiplier=1):
               f"BUSBW={algbw * _busbw_factor(op, world):.6g}", flush=True)
 
 
-if os.environ.get("DLCOMM_TC_BENCH", "1") == "1":
+if os.environ.get("AICOMM_TC_BENCH", "1") == "1":
     for _mib in (1, 2, 4):
         _nb = _mib * 1024 * 1024
         _ne = _nb // 4

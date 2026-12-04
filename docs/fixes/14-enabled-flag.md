@@ -4,7 +4,7 @@
 
 **Severity:** medium — the structured record contradicted the run, and a
 safety check could never fire
-**File:** `dl_comm/dl_comm_main.py`
+**File:** `aicomm/aicomm_main.py`
 **Found by:** inspecting the `results.json` produced by Aurora job 8824490
 
 ## Symptom

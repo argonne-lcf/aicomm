@@ -2,8 +2,8 @@
 
 **Status:** complete; proven on Aurora with torchcomms 0.3.0 (12/12 ops)
 
-**Files:** `dl_comm/comm/torchcomms_backend.py` (new), `dl_comm/dl_comm_main.py`,
-`dl_comm/config/config_spec.json`, `tests/test_torchcomms_backend.py` (new)
+**Files:** `aicomm/comm/torchcomms_backend.py` (new), `aicomm/aicomm_main.py`,
+`aicomm/config/config_spec.json`, `tests/test_torchcomms_backend.py` (new)
 
 ## What torchcomms is
 
@@ -23,7 +23,7 @@ xccl available: True
 
 ## Why a backend and not a framework
 
-`framework` and `ccl_backend` are separate axes in DLcomm's config. The initial
+`framework` and `ccl_backend` are separate axes in AIComm's config. The initial
 instinct was to add `torchcomms` next to `pytorch` and `jax`, but that is the
 wrong axis on two counts.
 
@@ -32,7 +32,7 @@ objects that `torch.distributed` moves. It belongs where `xccl` and `nccl`
 already live.
 
 Mechanically, the framework axis is expensive. The codebase branches on
-`framework ==` in **56 places** across `dl_comm_main.py`, `collectives.py`, and
+`framework ==` in **56 places** across `aicomm_main.py`, `collectives.py`, and
 `utils/utility.py`. A third framework means auditing every one of them and
 multiplying the framework x backend matrix. Adding a backend value touches two
 sites.
@@ -48,12 +48,12 @@ run_collective(x, op_obj, group=my_within_group, dist=dist, framework=framework)
 
 That parameter is the seam. `TorchCommsDist` implements the `torch.distributed`
 surface those collectives call, backed by a torchcomms communicator, and
-`dl_comm_main` binds `dist` to it when `ccl_backend: torchcomms`.
+`aicomm_main` binds `dist` to it when `ccl_backend: torchcomms`.
 
 **No collective was modified.** All 13 work through the adapter unchanged.
 
 Coverage is enforced by test, not by inspection: `test_torchcomms_backend.py`
-greps every `dist.<name>` out of `collectives.py` *and* `dl_comm_main.py` and
+greps every `dist.<name>` out of `collectives.py` *and* `aicomm_main.py` and
 asserts the adapter implements each one.
 
 ## Two API mismatches handled
@@ -61,7 +61,7 @@ asserts the adapter implements each one.
 **1. Object-oriented vs module-level.** torch.distributed is
 `dist.all_reduce(t, group=g)`; torchcomms is `comm.all_reduce(t, op, async_op)`
 on a communicator. Subcommunicators come from `comm.split(ranks, name)`, which
-`new_group()` maps onto DLcomm's `group` concept, caching by rank tuple.
+`new_group()` maps onto AIComm's `group` concept, caching by rank tuple.
 
 **2. Mandatory `async_op` and `TorchWork` returns.** Every torchcomms op takes a
 positional `async_op` and returns a work handle. Blocking calls pass `False`;
@@ -70,9 +70,9 @@ positional `async_op` and returns a work handle. Blocking calls pass `False`;
 
 ## Op coverage
 
-Every DLcomm collective maps to a native torchcomms op — no emulation:
+Every AIComm collective maps to a native torchcomms op — no emulation:
 
-| DLcomm | torchcomms |
+| AIComm | torchcomms |
 |---|---|
 | `allreduce` | `all_reduce` |
 | `reduce` | `reduce` |
@@ -88,7 +88,7 @@ Every DLcomm collective maps to a native torchcomms op — no emulation:
 | `sendrecv_async` | `send` / `recv` with `async_op=True` |
 
 Reduce ops map through `ReduceOp`, including `AVG`, `PREMUL_SUM`, and the
-bitwise variants. DLcomm's `mean` is translated to torchcomms' `AVG`, and
+bitwise variants. AIComm's `mean` is translated to torchcomms' `AVG`, and
 `prod` to `PRODUCT`.
 
 ## Deliberate refusals
@@ -110,7 +110,7 @@ undefined.
 
 This gap was found by the LSP, not by the first version of the test: the
 original conformance test only scanned `collectives.py`, and
-`destroy_process_group` is called from `dl_comm_main.py`. Missing it would have
+`destroy_process_group` is called from `aicomm_main.py`. Missing it would have
 crashed at the very end of a run, after every measurement was taken. The test
 now covers both files.
 
@@ -160,6 +160,6 @@ ccl_backend: torchcomms
 ```
 
 torchcomms derives rank and world size from `RANK`/`WORLD_SIZE` and bootstraps
-via `MASTER_ADDR`/`MASTER_PORT`. DLcomm launches under mpiexec rather than
-torchrun, so `dl_comm_main` exports those from the MPI rank before creating the
+via `MASTER_ADDR`/`MASTER_PORT`. AIComm launches under mpiexec rather than
+torchrun, so `aicomm_main` exports those from the MPI rank before creating the
 communicator.

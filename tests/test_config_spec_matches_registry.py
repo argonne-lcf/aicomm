@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from dl_comm.comm.collectives import COLLECTIVES, init_framework_constants
+from aicomm.comm.collectives import COLLECTIVES, init_framework_constants
 
-SPEC_PATH = Path(__file__).resolve().parents[1] / "dl_comm" / "config" / "config_spec.json"
+SPEC_PATH = Path(__file__).resolve().parents[1] / "aicomm" / "config" / "config_spec.json"
 
 
 @pytest.fixture(scope="module")
@@ -72,7 +72,7 @@ def test_movement_collectives_declare_no_op(spec):
 def test_alltoallv_requires_divisibility():
     """alltoallv splits the buffer across ranks, so it needs the same
     divisibility adjustment as alltoallsingle."""
-    from dl_comm.config.validation import adjust_buffer_size_for_group_divisibility
+    from aicomm.config.validation import adjust_buffer_size_for_group_divisibility
 
     # 1000 bytes of float32 = 250 elements, which is not divisible by 12.
     adjusted, note = adjust_buffer_size_for_group_divisibility(
@@ -89,7 +89,7 @@ def test_alltoallv_requires_divisibility():
 def test_unknown_collective_is_rejected_with_a_useful_message():
     """A typo in collective_name must not surface as a bare KeyError."""
     assert "allreduc" not in COLLECTIVES
-    # The guard in dl_comm_main raises ValueError naming the valid choices;
+    # The guard in aicomm_main raises ValueError naming the valid choices;
     # here we assert the registry lookup it protects would otherwise be opaque.
     with pytest.raises(KeyError):
         COLLECTIVES["allreduc"]

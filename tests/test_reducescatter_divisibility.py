@@ -21,7 +21,7 @@ and must be left alone.
 
 import pytest
 
-from dl_comm.config.validation import adjust_buffer_size_for_group_divisibility as adjust
+from aicomm.config.validation import adjust_buffer_size_for_group_divisibility as adjust
 
 FP32 = 4
 BF16 = 2

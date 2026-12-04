@@ -8,7 +8,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from dl_comm.verify.payload import (
+from aicomm.verify.payload import (
     build_payload,
     choose_moduli,
     expected_reduction,

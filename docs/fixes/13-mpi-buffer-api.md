@@ -3,7 +3,7 @@
 **Status:** fixed; found by job 8824457
 
 **Severity:** critical — the correctness verdict never executed on hardware
-**File:** `dl_comm/dl_comm_main.py`
+**File:** `aicomm/aicomm_main.py`
 **Found by:** Aurora validation job 8824457, located by the fix 12 watchdog
 
 ## Symptom
@@ -24,7 +24,7 @@ The watchdog added in fix 12 printed the stack of every rank:
 ```
 Timeout (0:04:00)!
 Thread 0x0000146b79dc2280 (most recent call first):
-  File ".../dl_comm/dl_comm_main.py", line 791 in main
+  File ".../aicomm/aicomm_main.py", line 791 in main
 ```
 
 Counting the dumps gives the decisive evidence:
@@ -32,8 +32,8 @@ Counting the dumps gives the decisive evidence:
 ```
 $ grep -cE "^Timeout \(.*\)!" run_b.out          # ranks that hung
 22
-$ grep -oE 'dl_comm_main.py", line [0-9]+ in main' run_b.out | sort | uniq -c
-     23 dl_comm_main.py", line 791 in main
+$ grep -oE 'aicomm_main.py", line [0-9]+ in main' run_b.out | sort | uniq -c
+     23 aicomm_main.py", line 791 in main
 ```
 
 Every hung rank was at the *same* line, and the fix 11 barrier immediately

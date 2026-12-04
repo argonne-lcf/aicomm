@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 
-p = Path(__file__).resolve().parents[1] / 'dl_comm/comm/torchcomms_backend.py'
+p = Path(__file__).resolve().parents[1] / 'aicomm/comm/torchcomms_backend.py'
 spec = importlib.util.spec_from_file_location('gather_backend', p)
 tcb = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tcb)

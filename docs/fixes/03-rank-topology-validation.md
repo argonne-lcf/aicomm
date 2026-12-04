@@ -3,7 +3,7 @@
 **Status:** fixed; unit-tested
 
 **Severity:** high — a misconfigured launch produced a clean, plausible, meaningless result
-**Files:** `dl_comm/config/topology.py` (new), `dl_comm/config/mpi_utils.py`, `dl_comm/config/validation.py`, `dl_comm/dl_comm_main.py`
+**Files:** `aicomm/config/topology.py` (new), `aicomm/config/mpi_utils.py`, `aicomm/config/validation.py`, `aicomm/aicomm_main.py`
 **Tests:** `tests/test_topology_validation.py`
 
 ## The defect
@@ -44,7 +44,7 @@ Two guards existed and neither was active.
 
 ## The fix
 
-`dl_comm/config/topology.py` provides `validate_rank_topology()`, which
+`aicomm/config/topology.py` provides `validate_rank_topology()`, which
 reproduces the exact group-construction arithmetic, computes the set of ranks
 that will actually be placed, and reports the difference against `mpi_size`.
 
@@ -60,7 +60,7 @@ It rejects:
 The error names the orphaned ranks rather than reporting a bare count, and the
 commented-out assertion in `validation.py` is replaced with a live call.
 `validate_mpi_configuration()` now returns its error flag and
-`dl_comm_main.py` exits non-zero on it.
+`aicomm_main.py` exits non-zero on it.
 
 `strict=False` downgrades the failure to a warning for the deliberate
 oversubscription case, but the default is to refuse to run.

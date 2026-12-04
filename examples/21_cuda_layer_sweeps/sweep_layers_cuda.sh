@@ -36,37 +36,37 @@
 #
 #   fi          provider/domain inventory + per-rail pingpong
 #
-# Scale is a parameter, not a separate script: DLCOMM_NNODES=1 uses all 4 GPUs
-# on one node, DLCOMM_NNODES=2 uses all 8 across two.
+# Scale is a parameter, not a separate script: AICOMM_NNODES=1 uses all 4 GPUs
+# on one node, AICOMM_NNODES=2 uses all 8 across two.
 #
 # Every cell writes one file and one CSV row. A cell that cannot run records
 # status=unavailable with a reason; it never records a zero.
 
 set -uo pipefail
 
-W=${DLCOMM_WORKDIR:-$HOME/Dynamo_Slingshot_tara}
-NNODES=${DLCOMM_NNODES:?set DLCOMM_NNODES to 1 or 2}
-GPUS_PER_NODE=${DLCOMM_GPUS_PER_NODE:-4}
-RUN=${DLCOMM_RUN_DIR:-$W/sweeps_${PBS_JOBID:-manual}/${NNODES}node}
-LAYERS=${DLCOMM_LAYERS:-fi,osu,nccl,torch_dist,nixl,profile}
-QUICK=${DLCOMM_QUICK:-0}      # 1 = tiny message range, for a fast smoke test
+W=${AICOMM_WORKDIR:-$HOME/Dynamo_Slingshot_tara}
+NNODES=${AICOMM_NNODES:?set AICOMM_NNODES to 1 or 2}
+GPUS_PER_NODE=${AICOMM_GPUS_PER_NODE:-4}
+RUN=${AICOMM_RUN_DIR:-$W/sweeps_${PBS_JOBID:-manual}/${NNODES}node}
+LAYERS=${AICOMM_LAYERS:-fi,osu,nccl,torch_dist,nixl,profile}
+QUICK=${AICOMM_QUICK:-0}      # 1 = tiny message range, for a fast smoke test
 
 mkdir -p "$RUN"
 CSV=$RUN/sweep_results.csv
 [ -f "$CSV" ] || echo "layer,cell,axis,value,collective,dtype,extra,nodes,ranks,exit,rows,status,detail" > "$CSV"
 
-OSU_GTL=${DLCOMM_OSU_GTL:-$W/bench_install_gtl/libexec/osu-micro-benchmarks/mpi}
-NCCL_TESTS=${DLCOMM_NCCL_TESTS:-$W/bench_src/nccl-tests/build}
-TORCH_BENCH=${DLCOMM_TORCH_BENCH:-$W/torch_dist_bench.py}
-NIXL_BENCH=${DLCOMM_NIXL_BENCH:-$W/nixl_putget_bench.py}
-NIXL_MODES=${DLCOMM_NIXL_MODES:-$W/nixl_modes_bench.py}
-LAYER_PROFILE=${DLCOMM_LAYER_PROFILE:-$W/layer_profile.py}
-PY=${DLCOMM_PYTHON:-$W/venv/bin/python}
+OSU_GTL=${AICOMM_OSU_GTL:-$W/bench_install_gtl/libexec/osu-micro-benchmarks/mpi}
+NCCL_TESTS=${AICOMM_NCCL_TESTS:-$W/bench_src/nccl-tests/build}
+TORCH_BENCH=${AICOMM_TORCH_BENCH:-$W/torch_dist_bench.py}
+NIXL_BENCH=${AICOMM_NIXL_BENCH:-$W/nixl_putget_bench.py}
+NIXL_MODES=${AICOMM_NIXL_MODES:-$W/nixl_modes_bench.py}
+LAYER_PROFILE=${AICOMM_LAYER_PROFILE:-$W/layer_profile.py}
+PY=${AICOMM_PYTHON:-$W/venv/bin/python}
 
 # PALS lives at /opt/cray/pals on Tara and /opt/cray/pe/pals elsewhere.
 # Hardcoding either one makes every cell exit 127.
-if [ -n "${DLCOMM_MPIEXEC:-}" ]; then
-    MPIEXEC=$DLCOMM_MPIEXEC
+if [ -n "${AICOMM_MPIEXEC:-}" ]; then
+    MPIEXEC=$AICOMM_MPIEXEC
 else
     MPIEXEC=$(command -v mpiexec 2>/dev/null)
     [ -z "$MPIEXEC" ] && MPIEXEC=$(ls -d /opt/cray/pals/*/bin/mpiexec 2>/dev/null | tail -1)
@@ -219,7 +219,7 @@ csv() {
 # ==================================================================
 if want fi; then
 echo ""; echo "########## fi: provider inventory + per-rail pingpong ##########"
-FI_BIN_DIR=${DLCOMM_FI_BIN:-$W/shs-libfabric-install/bin}
+FI_BIN_DIR=${AICOMM_FI_BIN:-$W/shs-libfabric-install/bin}
 if [ -x "$FI_BIN_DIR/fi_info" ]; then
     # The custom libfabric build is CUDA-aware, so fi_info links
     # libcudart.so.12. Run it through the NIXL wrapper, which assembles
@@ -254,7 +254,7 @@ if [ -x "$FI_BIN_DIR/fi_info" ]; then
         # rank 0 listens, rank 1 connects to it. Running identical args on
         # both ranks makes both sides servers and the cell hangs to SIGTERM.
         SRV_SHORT=$(head -1 "$RUN/node1.txt" | cut -d. -f1)
-        FI_LIB=${DLCOMM_FI_LIB:-$W/shs-libfabric-install/lib}
+        FI_LIB=${AICOMM_FI_LIB:-$W/shs-libfabric-install/lib}
         for rail in 0 1 2 3; do
             F=$RUN/fi_pingpong_cxi$rail.txt
             cat > "$RUN/pp_wrap.sh" <<EOS
@@ -609,8 +609,8 @@ fi
 # 2-node NCCL number cannot be attributed to anything.
 if want profile; then
 echo ""; echo "########## profile: cross-layer attribution ##########"
-PROF_SIZES=${DLCOMM_PROF_SIZES:-1MiB,16MiB,256MiB}
-PROF_ITERS=${DLCOMM_PROF_ITERS:-20}
+PROF_SIZES=${AICOMM_PROF_SIZES:-1MiB,16MiB,256MiB}
+PROF_ITERS=${AICOMM_PROF_ITERS:-20}
 
 if [ -f "$LAYER_PROFILE" ]; then
 

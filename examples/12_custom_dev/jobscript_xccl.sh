@@ -49,7 +49,7 @@ RUN_TIMESTAMP=$(date '+%Y%m%d_%H%M%S')
 RUN_LOG_DIR="$SCRIPT_DIR/logs/run_${RUN_TIMESTAMP}"
 export RUN_LOG_DIR
 export TERMINAL_LOG_FILE="$RUN_LOG_DIR/terminal_output.log"
-export DL_COMM_LOG_DIR="$RUN_LOG_DIR"
+export AICOMM_LOG_DIR="$RUN_LOG_DIR"
 mkdir -p "$RUN_LOG_DIR"
 
 # ============================================================================
@@ -62,7 +62,7 @@ NRANKS=$(( NNODES * RANKS_PER_NODE ))
 mpiexec --np ${NRANKS} \
         -ppn ${RANKS_PER_NODE} \
         --cpu-bind ${CPU_BINDING} \
-        python3 -m dl_comm.dl_comm_main --config-path="$SCRIPT_DIR" --config-name=config 2>&1 | tee "$TERMINAL_LOG_FILE"
+        python3 -m aicomm.aicomm_main --config-path="$SCRIPT_DIR" --config-name=config 2>&1 | tee "$TERMINAL_LOG_FILE"
 
 EXIT_STATUS=${PIPESTATUS[0]}
 exit $EXIT_STATUS

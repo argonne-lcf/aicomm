@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify DLcomm's torchcomms backend moves real bytes on NVIDIA.
+"""Verify AIComm's torchcomms backend moves real bytes on NVIDIA.
 
 Prints, per rank::
 
@@ -11,7 +11,7 @@ Each rank contributes its own rank number and the allreduce SUM must equal
 world*(world-1)/2 in every element, which only holds if every rank's data
 actually arrived.
 
-Transport is NOT hardcoded: it comes from DLcomm's own ``resolve_transport``,
+Transport is NOT hardcoded: it comes from AIComm's own ``resolve_transport``,
 which reads the registered entry points. ``--transport`` overrides it.
 """
 
@@ -55,14 +55,14 @@ def main(argv: list[str] | None = None) -> int:
     torch.cuda.set_device(dev_idx)
     device = torch.device("cuda", dev_idx)
 
-    from dl_comm.comm import torchcomms_backend as tcb
+    from aicomm.comm import torchcomms_backend as tcb
     transport = args.transport or tcb.resolve_transport("gpu")
 
     print(f"TORCHCOMMS_MAP {socket.gethostname()} rank {rank} "
           f"dev {dev_idx} transport {transport}", flush=True)
 
     tc = torchcomms.new_comm(
-        transport, device=device, name="dlcomm_check",
+        transport, device=device, name="aicomm_check",
         timeout=datetime.timedelta(seconds=600),
     )
 

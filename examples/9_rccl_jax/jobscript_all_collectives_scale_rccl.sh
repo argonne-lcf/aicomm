@@ -1,6 +1,6 @@
 #!/bin/bash -x
 #SBATCH -A GEN008
-#SBATCH -J dlcomm
+#SBATCH -J aicomm
 #SBATCH -o /dev/null
 #SBATCH -e /dev/null
 #SBATCH -t 00:10:00
@@ -38,7 +38,7 @@ eval "$(/sw/frontier/miniforge3/23.11.0-0/bin/conda shell.bash hook)"
 conda activate jax_env-frontier
 
 export PATH=$CONDA_PREFIX/bin:$PATH
-export PYTHONPATH=/opt/cray/pe/python/3.11.7/:/lustre/orion/gen008/proj-shared/kaushik/dlcomm-test/packs:/lustre/orion/gen008/proj-shared/kaushik/dlcomm-test/DLcomm_benchmark
+export PYTHONPATH=/opt/cray/pe/python/3.11.7/:/lustre/orion/gen008/proj-shared/kaushik/aicomm-test/packs:/lustre/orion/gen008/proj-shared/kaushik/aicomm-test/aicomm
 export LD_LIBRARY_PATH=/opt/rocm-6.2.4/lib:/opt/rocm-6.2.4/lib64:$LD_LIBRARY_PATH
 
  
@@ -62,7 +62,7 @@ export COORDINATOR_PORT=1234
 # JOB EXECUTION
 # ============================================================================
 srun --ntasks=16 --gpus-per-task=1 --cpus-per-task=1 --export=ALL \
-  python3 -m dl_comm.dl_comm_main \
+  python3 -m aicomm.aicomm_main \
   --config-path="$SCRIPT_DIR" \
   --config-name=9_rccl_jax \
   -- \

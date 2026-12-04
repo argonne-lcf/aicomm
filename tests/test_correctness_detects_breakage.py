@@ -56,7 +56,7 @@ ALL_CONFIGS = REDUCTIONS + MOVEMENT
 # backend raises "Backend gloo does not support alltoall" at call time
 # (observed on torch 2.10; older CPU builds accept it). So probe by result,
 # not by hasattr, and skip rather than fail -- a missing backend op is not a
-# defect in DLcomm. Any OTHER error must still fail the test.
+# defect in AIComm. Any OTHER error must still fail the test.
 UNSUPPORTED = "does not support"
 
 

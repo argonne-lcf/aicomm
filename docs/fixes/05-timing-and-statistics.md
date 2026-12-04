@@ -3,12 +3,12 @@
 **Status:** fixed; confirmed on hardware (job 8824234)
 
 **Severity:** medium-high — correctness of the measurement depended on an environment variable set outside the tool
-**Files:** `dl_comm/timer/timer.py`, `dl_comm/analysis/bandwidth.py`, `dl_comm/dl_comm_main.py`
+**Files:** `aicomm/timer/timer.py`, `aicomm/analysis/bandwidth.py`, `aicomm/aicomm_main.py`
 **Tests:** `tests/test_timer_sync.py`, `tests/test_bandwidth.py`
 
 ## The defect
 
-`grep -rn "synchronize|\.wait\(\)|async_op" dl_comm/` returned no hits outside
+`grep -rn "synchronize|\.wait\(\)|async_op" aicomm/` returned no hits outside
 `dummy_mxm_compute`. The timed region was:
 
 ```python
@@ -80,8 +80,8 @@ environment variable would show it there.
 
 ## Note on the test
 
-`dl_comm.timer.timer` as an attribute resolves to the re-exported *function*,
-not the submodule, because `dl_comm/timer/__init__.py` does
+`aicomm.timer.timer` as an attribute resolves to the re-exported *function*,
+not the submodule, because `aicomm/timer/__init__.py` does
 `from .timer import timer`. Monkeypatching requires
-`importlib.import_module("dl_comm.timer.timer")`. This shadowing cost a
+`importlib.import_module("aicomm.timer.timer")`. This shadowing cost a
 debugging cycle and is worth knowing before adding tests here.

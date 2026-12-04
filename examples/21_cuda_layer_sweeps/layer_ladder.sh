@@ -19,17 +19,17 @@
 # cell must never be confusable with a slow one.
 set -uo pipefail
 
-W=${DLCOMM_WORKDIR:?}
-RUN=${DLCOMM_RUN_DIR:?}
-NNODES=${DLCOMM_NNODES:?}
-SIZES=${DLCOMM_LADDER_SIZES:-16777216,268435456}
-ITERS=${DLCOMM_LADDER_ITERS:-20}
+W=${AICOMM_WORKDIR:?}
+RUN=${AICOMM_RUN_DIR:?}
+NNODES=${AICOMM_NNODES:?}
+SIZES=${AICOMM_LADDER_SIZES:-16777216,268435456}
+ITERS=${AICOMM_LADDER_ITERS:-20}
 mkdir -p "$RUN"
 
 CSV=$RUN/ladder_results.csv
 [ -f "$CSV" ] || echo "layer,op,bytes,nodes,ranks,ppn,usec,gbps,status,detail" > "$CSV"
 
-PY=${DLCOMM_PYTHON:-$W/venv/bin/python}
+PY=${AICOMM_PYTHON:-$W/venv/bin/python}
 OSU=$W/bench_install_gtl/libexec/osu-micro-benchmarks/mpi/collective
 NCCLT=$W/bench_src/nccl-tests/build
 MPIEXEC=$(command -v mpiexec)

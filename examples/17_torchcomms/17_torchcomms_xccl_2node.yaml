@@ -17,7 +17,7 @@ memory_source    : gpu
 # alltoall collapse recorded in docs/findings/02 only appears off-node.
 #
 # Submit with:
-#   qsub -l select=2:ncpus=208 -v DLCOMM_CONFIG=17_torchcomms_xccl_2node \
+#   qsub -l select=2:ncpus=208 -v AICOMM_CONFIG=17_torchcomms_xccl_2node \
 #        jobscript_torchcomms.sh
 #
 # Requires the 0.3.0 stack; see docs/torchcomms-stack.md. Judge the run by its

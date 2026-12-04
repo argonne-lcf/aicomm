@@ -1,6 +1,6 @@
 #!/bin/bash -x
 #SBATCH -A GEN008
-#SBATCH -J dlcomm
+#SBATCH -J aicomm
 #SBATCH -o /dev/null
 #SBATCH -e /dev/null
 #SBATCH -t 00:10:00
@@ -30,7 +30,7 @@ module load miniforge3/23.11.0-0
 module load cray-python
 module load rocm/6.2.4
 module load cray-python
-export PYTHONPATH=/opt/cray/pe/python/3.11.7/:/lustre/orion/gen008/proj-shared/kaushik/dlcomm-test/packs:/lustre/orion/gen008/proj-shared/kaushik/dlcomm-test/dlcomm-pip:/lustre/orion/gen008/proj-shared/kaushik/dlcomm-test/DLcomm_benchmark
+export PYTHONPATH=/opt/cray/pe/python/3.11.7/:/lustre/orion/gen008/proj-shared/kaushik/aicomm-test/packs:/lustre/orion/gen008/proj-shared/kaushik/aicomm-test/aicomm-pip:/lustre/orion/gen008/proj-shared/kaushik/aicomm-test/aicomm
 
 # ============================================================================
 # COMMUNICATION SETTINGS
@@ -44,7 +44,7 @@ export TORCH_CPP_LOG_LEVEL=ERROR
 # JOB EXECUTION
 # ============================================================================
 srun --ntasks=16 --export=ALL --cpu-bind=threads \
-  python3 -m dl_comm.dl_comm_main \
+  python3 -m aicomm.aicomm_main \
   --config-path="$SCRIPT_DIR" \
   --config-name=8_rccl_pytorch \
   -- \

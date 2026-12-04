@@ -68,7 +68,7 @@ timed iterations. Native gather plus the explicit Simple profile:
 
 PBS jobs 11736 (native regression and protocol discriminator) and 11738
 (all-layer regression) retained configurations, stdout and transport logs
-under `/home/kaushikvelusamy/dlcomm-tara-fix-runs/results/` on Tara.
+under `/home/kaushikvelusamy/aicomm-tara-fix-runs/results/` on Tara.
 The all-layer harness's old wheel import probe rejects a source checkout;
 that is a probe-scope mismatch, not a benchmark correctness failure. Source
 hash verification is required when testing this branch instead of PyPI.

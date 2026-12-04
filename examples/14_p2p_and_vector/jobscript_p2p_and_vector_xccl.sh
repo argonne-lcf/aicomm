@@ -13,7 +13,7 @@
 #
 # sendrecv_async is the reason this example has a watchdog: it deadlocks on
 # the torchcomms 0.1.0 stack shipped with frameworks/2025.3.1. Without
-# DLCOMM_WATCHDOG the job burns its full walltime and produces no stack.
+# AICOMM_WATCHDOG the job burns its full walltime and produces no stack.
 # ============================================================================
 
 module load frameworks
@@ -54,16 +54,16 @@ export FI_CXI_CQ_FILL_PERCENT=30
 
 # Wall-clock budget. On expiry every rank's Python stack is dumped via
 # faulthandler and the job exits non-zero, so a hang leaves evidence.
-export DLCOMM_WATCHDOG=600
+export AICOMM_WATCHDOG=600
 
 # Bound the final cross-rank verdict reduction (fix 11).
-export DLCOMM_VERDICT_TIMEOUT=120
+export AICOMM_VERDICT_TIMEOUT=120
 
 RUN_TIMESTAMP=$(date '+%Y%m%d_%H%M%S')
 RUN_LOG_DIR="$SCRIPT_DIR/logs/run_${RUN_TIMESTAMP}"
 export RUN_LOG_DIR
 export TERMINAL_LOG_FILE="$RUN_LOG_DIR/terminal_output.log"
-export DL_COMM_LOG_DIR="$RUN_LOG_DIR"
+export AICOMM_LOG_DIR="$RUN_LOG_DIR"
 mkdir -p "$RUN_LOG_DIR"
 
 CONFIG_NAME="14_p2p_and_vector_xccl"
@@ -80,7 +80,7 @@ mpiexec --np ${NRANKS} \
         --cpu-bind depth \
         --pmi=pmix \
         --envall \
-        python3 -m dl_comm.dl_comm_main --config-path="$SCRIPT_DIR" --config-name="$CONFIG_NAME" 2>&1 | tee "$TERMINAL_LOG_FILE"
+        python3 -m aicomm.aicomm_main --config-path="$SCRIPT_DIR" --config-name="$CONFIG_NAME" 2>&1 | tee "$TERMINAL_LOG_FILE"
 
 EXIT_STATUS=${PIPESTATUS[0]}
 exit $EXIT_STATUS

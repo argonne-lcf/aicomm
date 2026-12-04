@@ -114,8 +114,8 @@ def main(argv: list[str] | None = None) -> int:
     torch.zeros(1, device=device)
     torch.cuda.synchronize()
 
-    from dl_comm.transfer import nixl_remote as nr
-    from dl_comm.transfer.nixl_remote import pair_ranks
+    from aicomm.transfer import nixl_remote as nr
+    from aicomm.transfer.nixl_remote import pair_ranks
 
     host = socket.gethostname()
     try:

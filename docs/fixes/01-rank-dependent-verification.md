@@ -3,7 +3,7 @@
 **Status:** fixed; verified on hardware (job 8824490, 480 checks fail under sabotage)
 
 **Severity:** critical — verification reported broken collectives as correct
-**Files:** `dl_comm/verify/payload.py` (new), `dl_comm/analysis/correctness.py`, `dl_comm/comm/collectives.py`, `dl_comm/dl_comm_main.py`
+**Files:** `aicomm/verify/payload.py` (new), `aicomm/analysis/correctness.py`, `aicomm/comm/collectives.py`, `aicomm/aicomm_main.py`
 **Tests:** `tests/test_payload.py`, `tests/test_correctness_detects_breakage.py`
 
 ## The defect
@@ -54,7 +54,7 @@ the three `sum` rows carried information.
 
 ## The fix
 
-`dl_comm/verify/payload.py` builds a buffer whose value depends on both the
+`aicomm/verify/payload.py` builds a buffer whose value depends on both the
 rank and the position within the buffer:
 
 ```
@@ -64,7 +64,7 @@ value[i] = rank_signature(rank) + position_term(i)
 `rank_signature` varies per rank so cross-rank movement is observable;
 `position_term` varies along the buffer so element reordering and partial
 transfers are observable. The expected result is derived analytically per
-collective in `dl_comm/analysis/correctness.py`.
+collective in `aicomm/analysis/correctness.py`.
 
 Three details are load-bearing:
 

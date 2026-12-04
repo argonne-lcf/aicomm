@@ -24,7 +24,7 @@ The tests below pin the behaviour that the fix must keep:
   * when entry points cannot be enumerated at all, the historical Aurora
     guess is preserved, so this change cannot regress Aurora
 
-REVIEW FIX (20261024T071020Z-dlcomm3c)
+REVIEW FIX (20261024T071020Z-aicomm3c)
 --------------------------------------
 The independent review found that the first version of this fix was not
 fail-closed: on an XPU machine whose torchcomms build did not register xccl,
@@ -35,7 +35,7 @@ TestEnumerationStatus pins the "enumeration failed" vs "enumeration found
 nothing" distinction those two cases now require.
 
 Run: python3 tests/test_torchcomms_transport_resolution.py
-(plain unittest; the Tara dlcomm-env has no pytest)
+(plain unittest; the Tara aicomm-env has no pytest)
 """
 
 import unittest
@@ -48,16 +48,16 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _load_backend():
-    """Import torchcomms_backend without triggering dl_comm.comm.__init__.
+    """Import torchcomms_backend without triggering aicomm.comm.__init__.
 
     Matches the loader in tests/test_torchcomms_transport.py. Importing
-    ``dl_comm.comm.torchcomms_backend`` normally would execute the package
+    ``aicomm.comm.torchcomms_backend`` normally would execute the package
     __init__, which pulls in omegaconf and the rest of the runtime stack --
     none of which this module needs. Loading the file directly keeps the
     suite runnable on a bare interpreter (Tara's login nodes have only
     cray-python, with no omegaconf).
     """
-    path = ROOT / "dl_comm" / "comm" / "torchcomms_backend.py"
+    path = ROOT / "aicomm" / "comm" / "torchcomms_backend.py"
     spec = importlib.util.spec_from_file_location("_tcb_resolution", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

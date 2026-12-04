@@ -13,11 +13,11 @@ produces the cross-layer comparison.
 
 ```
 qsub jobscript_all_layers.sh                          # shipped torchcomms (0.1.0)
-qsub -v DLCOMM_TC_STACK=local jobscript_all_layers.sh     # torchcomms 0.3.0
+qsub -v AICOMM_TC_STACK=local jobscript_all_layers.sh     # torchcomms 0.3.0
 ```
 
 Results are written to
-`/lus/flare/projects/datascience/kaushik/DLcomm/validation/<timestamp>/`, one
+`/lus/flare/projects/datascience/kaushik/AIComm/validation/<timestamp>/`, one
 directory per scale.
 
 ## Layers
@@ -57,10 +57,10 @@ torchcomms lost.
 
 ## Fabric layers are opt-in
 
-The FI and NIXL stages are off by default and enabled with `DLCOMM_FABRIC=1`:
+The FI and NIXL stages are off by default and enabled with `AICOMM_FABRIC=1`:
 
 ```
-qsub -v DLCOMM_FABRIC=1,DLCOMM_NIXL_REPRO=/path/to/repro_nixl_2rank_transfer.py \
+qsub -v AICOMM_FABRIC=1,AICOMM_NIXL_REPRO=/path/to/repro_nixl_2rank_transfer.py \
      jobscript_all_layers.sh
 ```
 
@@ -68,8 +68,8 @@ They are not in the default path because Aurora has no CXI provider — running
 them there would print "not measured" on every line and add nothing. A layer
 that cannot apply is skipped **with a stated reason**, never emitted as a zero.
 
-`DLCOMM_FI_PROV` (default `cxi`), `DLCOMM_NIXL_GIB` (0.25) and
-`DLCOMM_NIXL_ITERS` (5) tune the stages.
+`AICOMM_FI_PROV` (default `cxi`), `AICOMM_NIXL_GIB` (0.25) and
+`AICOMM_NIXL_ITERS` (5) tune the stages.
 
 ## NIXL needs two nodes
 
@@ -104,7 +104,7 @@ implements `all_reduce` and stubs the remaining operations with
 `XCCL <op> is not supported now and will be added later`, so a default run
 produces one torchcomms column.
 
-`DLCOMM_TC_STACK=local` selects the 0.3.0 build, which implements 12 of 12
+`AICOMM_TC_STACK=local` selects the 0.3.0 build, which implements 12 of 12
 probed operations including point-to-point. That build pairs with torch
 2.13, while the other layers run torch 2.10, so a torchcomms-versus-PyTorch
 gap carries a version difference as well as a library difference. See
@@ -120,4 +120,4 @@ it.
 ## Comparing results afterwards
 
 ```
-python -m dl_comm.analysis.compare_layers <results-dir>/1node_12rank --ranks 12
+python -m aicomm.analysis.compare_layers <results-dir>/1node_12rank --ranks 12

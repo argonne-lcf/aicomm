@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#PBS -N dlcomm_allscales
+#PBS -N aicomm_allscales
 #PBS -l select=2
 #PBS -l walltime=01:00:00
 #PBS -q debug-scaling
@@ -25,7 +25,12 @@
 # and the summary marks a layer "unavailable" rather than omitting it.
 
 set -u
-cd "$PBS_O_WORKDIR"
+REPO_ROOT="${AICOMM_REPO_ROOT:-${PBS_O_WORKDIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}}"
+if [ ! -f "$REPO_ROOT/aicomm/ccl/ccl_bench.cpp" ]; then
+    echo "FATAL: invalid repository root $REPO_ROOT; set AICOMM_REPO_ROOT" >&2
+    exit 1
+fi
+cd "$REPO_ROOT"
 
 RUN="$PWD/validation/allscales_$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$RUN"
@@ -87,9 +92,9 @@ echo "############ BUILD ############"
 # to a different path than the one compiled here. Assert the markers the
 # current fixes introduce, and refuse to run without them.
 for marker_file in \
-    "MAP rank=:DLcomm_benchmark/dl_comm/ccl/ccl_bench.cpp" \
-    "MOVED_BYTES:DLcomm_benchmark/dl_comm/ccl/ccl_bench.cpp" \
-    "MAP rank=:DLcomm_benchmark/dl_comm/transfer/pci_fixed.cpp" ; do
+    "MAP rank=:aicomm/ccl/ccl_bench.cpp" \
+    "MOVED_BYTES:aicomm/ccl/ccl_bench.cpp" \
+    "MAP rank=:aicomm/transfer/pci_fixed.cpp" ; do
     marker="${marker_file%%:*}"
     src="${marker_file#*:}"
     if ! grep -q "$marker" "$src"; then
@@ -99,13 +104,13 @@ for marker_file in \
 done
 echo "source markers verified (per-rank device selection + busbw numerator)"
 
-mpicxx -cxx=icpx -fsycl -std=c++17 -O2 -DDLCOMM_XCCL DLcomm_benchmark/dl_comm/ccl/ccl_bench.cpp \
+mpicxx -cxx=icpx -fsycl -std=c++17 -O2 -DAICOMM_XCCL aicomm/ccl/ccl_bench.cpp \
     -o "$RUN/ccl_bench" -I"$CCL/include" -L"$CCL/lib" -lccl 2>&1 | grep -v "^/usr/bin/ld: warning" | head -5
 echo "CCL_BUILD_EXIT=${PIPESTATUS[0]}"
 
 # pci_fixed.cpp calls MPI_Barrier/MPI_Reduce, so it needs the MPI wrapper,
 # not bare icpx (job 8824800: undefined reference to MPI_Barrier).
-mpicxx -cxx=icpx -fsycl -std=c++17 -O2 DLcomm_benchmark/dl_comm/transfer/pci_fixed.cpp \
+mpicxx -cxx=icpx -fsycl -std=c++17 -O2 aicomm/transfer/pci_fixed.cpp \
     -o "$RUN/pci_fixed" 2>&1 | grep -v "^/usr/bin/ld: warning" | head -5
 echo "PCI_BUILD_EXIT=${PIPESTATUS[0]}"
 
@@ -297,7 +302,7 @@ PYEOF
 run_scale () {
     local tag="$1" nranks="$2" ppn="$3" hostarg="$4"
     local nnodes=$(( nranks / ppn ))
-    export DLCOMM_NNODES="$nnodes"
+    export AICOMM_NNODES="$nnodes"
     echo ""
     echo "################################################################"
     echo "# SCALE $tag : $nranks ranks, $ppn per node, $nnodes node(s)"
@@ -308,24 +313,24 @@ run_scale () {
     # --- fabric layers: libfabric (FI) and NIXL -----------------------------
     # Optional, and skipped cleanly where they do not apply. These are the
     # bottom (FI) and the top (NIXL) of the stack; the collective layers below
-    # sit between them. Enable with DLCOMM_FABRIC=1 on a Slingshot/CXI machine
+    # sit between them. Enable with AICOMM_FABRIC=1 on a Slingshot/CXI machine
     # with a NIXL repro script available.
     #
     # Kept out of the default path deliberately: Aurora has no CXI provider,
     # so running these here would report "not measured" on every line and add
     # nothing. A layer that cannot apply is skipped with a reason, never
     # silently emitted as a zero.
-    if [ "${DLCOMM_FABRIC:-0}" = "1" ]; then
+    if [ "${AICOMM_FABRIC:-0}" = "1" ]; then
         echo "---- libfabric (FI) inventory ----"
         if command -v fi_info >/dev/null 2>&1; then
-            fi_info -p "${DLCOMM_FI_PROV:-cxi}" > "$out/fi_info.txt" 2>&1
+            fi_info -p "${AICOMM_FI_PROV:-cxi}" > "$out/fi_info.txt" 2>&1
             echo "FI_INFO_EXIT=$?  providers=$(grep -c '^provider:' "$out/fi_info.txt" || true)"
         else
             echo "FI STATUS=unavailable REASON=no_fi_info_in_PATH"
         fi
 
         echo "---- NIXL transfers (DRAM, VRAM) ----"
-        if [ -n "${DLCOMM_NIXL_REPRO:-}" ] && [ -f "${DLCOMM_NIXL_REPRO}" ]; then
+        if [ -n "${AICOMM_NIXL_REPRO:-}" ] && [ -f "${AICOMM_NIXL_REPRO}" ]; then
             # NIXL is point-to-point: 2 ranks, one per node. It discovers its
             # peer through --sync-dir (a file rendezvous), never by predicting
             # a hostname from the nodefile, so it is immune to the PALS
@@ -344,15 +349,15 @@ run_scale () {
                 [ "$mem" = "cuda" ] && memtag="vram"
                 FI_CXI_DISABLE_HMEM_DEV_REGISTER=1 \
                 timeout 900 "$MPIEXEC" -n 2 -ppn "$nixl_ppn" $hostarg \
-                    python3 "${DLCOMM_NIXL_REPRO}" \
-                    --backend "${DLCOMM_NIXL_BACKEND:-LIBFABRIC}" \
+                    python3 "${AICOMM_NIXL_REPRO}" \
+                    --backend "${AICOMM_NIXL_BACKEND:-LIBFABRIC}" \
                     --mem "$mem" --op READ \
-                    --gib "${DLCOMM_NIXL_GIB:-0.25}" --iters "${DLCOMM_NIXL_ITERS:-5}" \
+                    --gib "${AICOMM_NIXL_GIB:-0.25}" --iters "${AICOMM_NIXL_ITERS:-5}" \
                     --sync-dir "$out/nixl_sync" > "$out/nixl_$memtag.txt" 2>&1
                 echo "NIXL_${memtag}_EXIT=$?  pass=$(grep -ac 'byte-exact' "$out/nixl_$memtag.txt" || true)"
             done
         else
-            echo "NIXL STATUS=unavailable REASON=DLCOMM_NIXL_REPRO_not_set_or_missing"
+            echo "NIXL STATUS=unavailable REASON=AICOMM_NIXL_REPRO_not_set_or_missing"
         fi
     fi
 
@@ -384,7 +389,7 @@ run_scale () {
     echo "TRANSFER_RUN_EXIT=${PIPESTATUS[0]}"
 
     echo "---- OSU collectives ----"
-    local OSUDIR=/lus/flare/projects/datascience/kaushik/DLcomm/osu-build/libexec/osu-micro-benchmarks/mpi
+    local OSUDIR=/lus/flare/projects/datascience/kaushik/AIComm/osu-build/libexec/osu-micro-benchmarks/mpi
     for b in osu_allreduce osu_allgather osu_alltoall osu_bcast osu_reduce; do
         if [ -x "$OSUDIR/collective/$b" ]; then
             # shellcheck disable=SC2086
@@ -405,7 +410,6 @@ run_scale () {
     fi
 
     echo "---- torch.distributed (XCCL) ----"
-    cd DLcomm_benchmark
     # shellcheck disable=SC2086
     # NOTE: the script is passed as a FILE, not on stdin. mpiexec delivers
     # stdin to rank 0 only, so a heredoc leaves every other rank with an
@@ -417,7 +421,6 @@ run_scale () {
         "$WRAP" "$PY_FW" "$RUN/torch_dist_bench.py" > "$out/torch_dist.txt" 2>&1
     echo "TORCH_RUN_EXIT=$?"
     grep -E "^LAYER=torch_dist" "$out/torch_dist.txt" | tail -8
-    cd ..
 
     echo "---- torchcomms 0.3.0 (XCCL) ----"
     # Separate conda env with the locally built torchcomms. The launcher is
@@ -425,10 +428,10 @@ run_scale () {
     # so only the interpreter comes from the env.
     # Stack selection for the torchcomms layer.
     #
-    #   DLCOMM_TC_STACK=frameworks : stock module torchcomms 0.1.0. Bootstraps
+    #   AICOMM_TC_STACK=frameworks : stock module torchcomms 0.1.0. Bootstraps
     #       correctly but its XCCL backend stubs out 16 operations, so only
     #       all_reduce is measurable (verified by job 8825144: TC_SUPPORTED=1/13).
-    #   DLCOMM_TC_STACK=local      : torchcomms 0.3.0 paired with the matching
+    #   AICOMM_TC_STACK=local      : torchcomms 0.3.0 paired with the matching
     #       custom torch build, copied into this project. `strings` on its
     #       _comms_xccl .so shows zero "is not supported" markers, so the
     #       remaining collectives and p2p ops are implemented there.
@@ -437,7 +440,7 @@ run_scale () {
     # independently built extension is what broke env2 (undefined symbol
     # urDeviceWaitExp, unresolved libc10.so) and produced the new_comm
     # segfault; see docs/fixes/26.
-    local TC_STACK="${DLCOMM_TC_STACK:-frameworks}"
+    local TC_STACK="${AICOMM_TC_STACK:-frameworks}"
     # The 0.3.0 stack lives under this project. Byte-identical to the build it
     # was copied from: the three torchcomms .so files and libc10.so all
     # md5-match. There is deliberately no fallback to another user's directory
@@ -454,9 +457,9 @@ run_scale () {
     # torchcomms) segfaults inside new_comm even with correct per-rank
     # devices, PMIx bootstrap and ZE_AFFINITY_MASK, which is the signature
     # of an ABI mismatch rather than a configuration error.
-    # DLCOMM_TC_ENV=1 selects env2 instead, to compare the two.
+    # AICOMM_TC_ENV=1 selects env2 instead, to compare the two.
     local TCPY TC_PYTHONPATH="" TC_LDPATH=""
-    if [ "${DLCOMM_TC_ENV:-0}" = "1" ]; then
+    if [ "${AICOMM_TC_ENV:-0}" = "1" ]; then
         TCPY="$TCENV/bin/python"
         TC_LDPATH="$TCENV/lib:$TCENV/lib/python3.12/site-packages/torch/lib:"
     elif [ "$TC_STACK" = "local" ]; then
@@ -469,8 +472,7 @@ run_scale () {
     fi
     echo "TORCHCOMMS_STACK=$TC_STACK"
     if [ -x "$TCPY" ]; then
-        cd DLcomm_benchmark
-        # shellcheck disable=SC2086
+            # shellcheck disable=SC2086
         PYTHONPATH="${TC_PYTHONPATH:+$TC_PYTHONPATH:}${PYTHONPATH:-}" \
         LD_LIBRARY_PATH="${TC_LDPATH}${LD_LIBRARY_PATH:-}" \
         MASTER_PORT=29533 \
@@ -489,7 +491,7 @@ run_scale () {
               echo "RANK_MAP: RANK=${PALS_RANKID} HOST=$(hostname)" \
                    "LOCAL_RANK=${LOCAL_RANK}"
               exec "$@"
-            ' _ "$WRAP" "$TCPY" ../probe_tc03.py > "$out/torchcomms.txt" 2>&1
+            ' _ "$WRAP" "$TCPY" "$REPO_ROOT/tools/probe_tc03.py" > "$out/torchcomms.txt" 2>&1
         echo "TORCHCOMMS_RUN_EXIT=$?"
         grep -E "^LAYER=torchcomms|^\[(yes|NO )\]|^MATRIX|^TC_" "$out/torchcomms.txt" | head -24
         # Exit status alone does not prove the layer measured anything.
@@ -508,8 +510,7 @@ run_scale () {
         fi
         grep -vE "^(I|W)[0-9]{8} |WARNING: Logging|^\s*$" "$out/torchcomms.txt" \
             | grep -iE "error|not supported|Traceback|world size" | head -6
-        cd ..
-    else
+        else
         echo "TORCHCOMMS STATUS=unavailable REASON=no_interpreter_at_$TCPY"
     fi
 }
@@ -520,14 +521,12 @@ run_scale "2node_24rank"  24 12 ""
 # ---------------------------------------------------------------------------
 echo ""
 echo "############ CROSS-LAYER COMPARISON ############"
-cd DLcomm_benchmark
 for tag in 1node_12rank 2node_24rank; do
     nr=12; [ "$tag" = "2node_24rank" ] && nr=24
     echo ""
     echo "=== $tag ==="
-    "$PY_FW" -m dl_comm.analysis.compare_layers "$RUN/$tag" --ranks "$nr" 2>&1 | head -80
+    "$PY_FW" -m aicomm.analysis.compare_layers "$RUN/$tag" --ranks "$nr" 2>&1 | head -80
 done
-cd ..
 
 echo ""
 echo "RESULTS_DIR=$RUN"

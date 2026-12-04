@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#PBS -N dlcomm_mpiprobe
+#PBS -N aicomm_mpiprobe
 #PBS -l select=1:ncpus=208
 #PBS -l walltime=00:10:00
 #PBS -q debug-scaling
@@ -8,7 +8,7 @@
 #PBS -j oe
 
 set -u
-cd /lus/flare/projects/datascience/kaushik/DLcomm
+cd /lus/flare/projects/datascience/kaushik/AIComm
 set +u; module load frameworks/2025.3.1 >/dev/null 2>&1; set -u
 
 MPIEXEC=/opt/cray/pals/1.8/bin/mpiexec

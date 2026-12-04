@@ -107,7 +107,7 @@ NIXL_INSTALL_DIR=<nixl-install>,EXTRA_PYTHONPATH=<dir-with-only-mpi4py> \
 # 4 nodes: same, with -l select=4:ngpus=4
 ```
 
-`PROJ` must contain `DLcomm_benchmark/`. The fabric variables are all
+`PROJ` must contain `aicomm/`. The fabric variables are all
 optional and default to the system libfabric; set them when NIXL was built
 against a site libfabric.
 
@@ -138,7 +138,7 @@ measures the fabric, so there is nothing for it to do on one node.
 | `jobscript_nixl_remote.sh` | PBS driver + verification gates |
 | `test_nixl_remote.py` | 18 offline tests; no GPU, NIXL, MPI, or fabric needed |
 
-Implementation lives in `dl_comm/transfer/nixl_remote.py`.
+Implementation lives in `aicomm/transfer/nixl_remote.py`.
 
 Run the offline tests anywhere, including a login node:
 

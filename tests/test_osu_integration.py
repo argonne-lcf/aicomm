@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from dl_comm.osu import runner as osu
+from aicomm.osu import runner as osu
 
 # Real OSU 7.x output shapes. Copied from the documented format rather than
 # invented, because a parser tested only against its own assumptions is not
@@ -74,7 +74,7 @@ def test_conversion_returns_none_for_missing_size():
     assert r.value_at(999999) is None
 
 
-def test_every_dlcomm_collective_maps_to_a_real_osu_benchmark():
+def test_every_aicomm_collective_maps_to_a_real_osu_benchmark():
     """The map must not invent OSU binaries that do not exist upstream.
 
     OSU 7.1 ships these under c/mpi/collective/blocking and c/mpi/pt2pt.
@@ -89,8 +89,8 @@ def test_every_dlcomm_collective_maps_to_a_real_osu_benchmark():
 
 
 def test_equivalence_map_covers_the_registry():
-    """Every registered DLcomm collective is either mapped or knowingly absent."""
-    from dl_comm.comm.collectives import COLLECTIVES, init_framework_constants
+    """Every registered AIComm collective is either mapped or knowingly absent."""
+    from aicomm.comm.collectives import COLLECTIVES, init_framework_constants
 
     init_framework_constants("pytorch")
     unmapped = sorted(set(COLLECTIVES) - set(osu.OSU_EQUIVALENTS))
@@ -111,8 +111,8 @@ def test_unknown_collective_returns_none_not_a_guess():
 
 def test_discover_raises_with_searched_paths(monkeypatch, tmp_path):
     """A missing OSU must raise, never be mistaken for a zero measurement."""
-    monkeypatch.setenv("DLCOMM_OSU_DIR", str(tmp_path))
-    monkeypatch.delenv("DLCOMM_OSU_BUILD", raising=False)
+    monkeypatch.setenv("AICOMM_OSU_DIR", str(tmp_path))
+    monkeypatch.delenv("AICOMM_OSU_BUILD", raising=False)
     monkeypatch.setattr(osu, "SITE_DIRS", ())
     monkeypatch.setattr(osu.shutil, "which", lambda _n: None)
     with pytest.raises(osu.OsuNotFound) as e:
@@ -120,14 +120,14 @@ def test_discover_raises_with_searched_paths(monkeypatch, tmp_path):
     msg = str(e.value)
     assert "osu_allreduce" in msg
     assert str(tmp_path) in msg, "error must name where it looked"
-    assert "DLCOMM_OSU_DIR" in msg, "error must name the override knob"
+    assert "AICOMM_OSU_DIR" in msg, "error must name the override knob"
 
 
 def test_discover_prefers_explicit_override(monkeypatch, tmp_path):
     fake = tmp_path / "osu_allreduce"
     fake.write_text("#!/bin/sh\n")
     fake.chmod(0o755)
-    monkeypatch.setenv("DLCOMM_OSU_DIR", str(tmp_path))
+    monkeypatch.setenv("AICOMM_OSU_DIR", str(tmp_path))
     assert osu.discover("osu_allreduce") == str(fake)
 
 
@@ -138,7 +138,7 @@ def test_discover_finds_binary_one_level_down(monkeypatch, tmp_path):
     fake = sub / "osu_bcast"
     fake.write_text("#!/bin/sh\n")
     fake.chmod(0o755)
-    monkeypatch.setenv("DLCOMM_OSU_DIR", str(tmp_path))
+    monkeypatch.setenv("AICOMM_OSU_DIR", str(tmp_path))
     assert osu.discover("osu_bcast") == str(fake)
 
 

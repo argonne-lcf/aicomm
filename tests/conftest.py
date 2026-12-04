@@ -2,7 +2,7 @@
 
 The tests in this directory fall into two kinds:
 
-* pure unit tests, which import DLcomm modules and check arithmetic;
+* pure unit tests, which import AIComm modules and check arithmetic;
 * **integration tests**, which spawn real ``torch.distributed`` processes over
   the CPU ``gloo`` backend and run actual collectives.
 

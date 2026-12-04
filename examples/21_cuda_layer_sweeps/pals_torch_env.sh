@@ -2,7 +2,7 @@
 # Translate PALS rank variables into what torch.distributed expects.
 #
 # PALS exports no global world size -- PALS_LOCAL_SIZE is per-node -- so
-# WORLD_SIZE is derived as PALS_LOCAL_SIZE x DLCOMM_NNODES, supplied by the
+# WORLD_SIZE is derived as PALS_LOCAL_SIZE x AICOMM_NNODES, supplied by the
 # caller.
 #
 # MASTER_ADDR must come from the nodefile in its NATURAL order: PALS puts rank
@@ -11,7 +11,7 @@
 # listening and init_process_group hangs until timeout.
 export RANK="${PALS_RANKID:?}"
 export LOCAL_RANK="${PALS_LOCAL_RANKID:?}"
-export WORLD_SIZE=$(( ${PALS_LOCAL_SIZE:?} * ${DLCOMM_NNODES:?} ))
+export WORLD_SIZE=$(( ${PALS_LOCAL_SIZE:?} * ${AICOMM_NNODES:?} ))
 export MASTER_ADDR="${MASTER_ADDR:?}"
 export MASTER_PORT="${MASTER_PORT:-29531}"
 

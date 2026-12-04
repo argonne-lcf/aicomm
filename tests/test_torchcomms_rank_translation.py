@@ -36,16 +36,16 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _load_backend():
-    """Import torchcomms_backend without triggering dl_comm.comm.__init__.
+    """Import torchcomms_backend without triggering aicomm.comm.__init__.
 
     Matches the loader in tests/test_torchcomms_transport.py. Importing
-    ``dl_comm.comm.torchcomms_backend`` normally would execute the package
+    ``aicomm.comm.torchcomms_backend`` normally would execute the package
     __init__, which pulls in omegaconf and the rest of the runtime stack --
     none of which this module needs. Loading the file directly keeps the
     suite runnable on a bare interpreter (Tara's login nodes have only
     cray-python, with no omegaconf).
     """
-    path = ROOT / "dl_comm" / "comm" / "torchcomms_backend.py"
+    path = ROOT / "aicomm" / "comm" / "torchcomms_backend.py"
     spec = importlib.util.spec_from_file_location("_tcb_rank_xlate", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -110,7 +110,7 @@ class _FakeReduceOp:
 class _FakeTorchComms:
     """Stand-in for the optional ``torchcomms`` module.
 
-    REVIEW FIX (20261024T071020Z-dlcomm3c): ``test_reduce_dst_translated``
+    REVIEW FIX (20261024T071020Z-aicomm3c): ``test_reduce_dst_translated``
     used to error on any host without torchcomms installed, because
     ``reduce()`` calls ``_op()`` which calls ``_require()``. The test is about
     rank translation, not about the op mapping, so the dependency is injected

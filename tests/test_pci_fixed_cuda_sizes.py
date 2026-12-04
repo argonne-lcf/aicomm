@@ -6,8 +6,8 @@ machine -- including CI hosts with no nvcc and no GPU -- while still
 exercising the real parse_sizes()/report() code paths rather than a
 re-implementation of them.
 
-REVIEW FIX (20261024T071020Z-dlcomm3c). The independent review found that
-DLCOMM_TRANSFER_BYTES accepted any value >= sizeof(int), while the element
+REVIEW FIX (20261024T071020Z-aicomm3c). The independent review found that
+AICOMM_TRANSFER_BYTES accepted any value >= sizeof(int), while the element
 counts derived from it round DOWN:
 
     max_elems = max_bytes / sizeof(int)     # 5 / 4 == 1
@@ -19,7 +19,7 @@ any size that is not a positive multiple of sizeof(int); these tests pin that
 and the surrounding input validation.
 
 Run: python3 tests/test_pci_fixed_cuda_sizes.py
-(plain unittest; the Tara dlcomm-env has no pytest)
+(plain unittest; the Tara aicomm-env has no pytest)
 """
 
 import os
@@ -31,7 +31,7 @@ import textwrap
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "dl_comm", "transfer", "pci_fixed_cuda.cu")
+SRC = os.path.join(HERE, "..", "aicomm", "transfer", "pci_fixed_cuda.cu")
 
 # Minimal cuda_runtime.h so the translation unit compiles with a host C++
 # compiler. Every entry point the benchmark touches is present; the ones the
@@ -106,8 +106,8 @@ class PciFixedSizeContract(unittest.TestCase):
 
     def _run(self, bytes_env):
         env = dict(os.environ)
-        env["DLCOMM_TRANSFER_BYTES"] = bytes_env
-        env["DLCOMM_TRANSFER_ITERS"] = "1"
+        env["AICOMM_TRANSFER_BYTES"] = bytes_env
+        env["AICOMM_TRANSFER_ITERS"] = "1"
         p = subprocess.run([self.binary], capture_output=True, text=True,
                            env=env, timeout=120)
         return p.returncode, p.stdout + p.stderr
@@ -209,7 +209,7 @@ class PciFixedSourceContract(unittest.TestCase):
 
     def test_warmup_actually_exists(self):
         # The header claimed a warmup fix that was never implemented.
-        self.assertIn("DLCOMM_TRANSFER_WARMUP", self.code)
+        self.assertIn("AICOMM_TRANSFER_WARMUP", self.code)
         self.assertIn("for (int w = 0; w < warmup; ++w)", self.code)
 
     def test_bidirectional_uses_more_than_one_stream(self):
@@ -403,8 +403,8 @@ class PciFixedMultiRank(unittest.TestCase):
 
     def _run(self, env_extra):
         env = dict(os.environ)
-        env.update({"DLCOMM_TRANSFER_BYTES": "4096",
-                    "DLCOMM_TRANSFER_ITERS": "2"})
+        env.update({"AICOMM_TRANSFER_BYTES": "4096",
+                    "AICOMM_TRANSFER_ITERS": "2"})
         env.update(env_extra)
         p = subprocess.run(
             [self.mpirun, "-n", "2", self.bin],

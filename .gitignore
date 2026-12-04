@@ -25,7 +25,7 @@ core.*
 logs/
 outputs/
 *.log
-dlcomm.log
+aicomm.log
 
 # PBS job files
 *.o[0-9]*
@@ -47,8 +47,8 @@ env/
 .DS_Store
 
 # Compiled benchmark binaries (built per machine; never commit)
-dl_comm/transfer/pci_fixed_cuda
-dl_comm/transfer/pci_fixed
-dl_comm/ccl/ccl_bench_nccl
-dl_comm/ccl/ccl_bench_rccl
-dl_comm/ccl/ccl_bench_xccl
+aicomm/transfer/pci_fixed_cuda
+aicomm/transfer/pci_fixed
+aicomm/ccl/ccl_bench_nccl
+aicomm/ccl/ccl_bench_rccl
+aicomm/ccl/ccl_bench_xccl

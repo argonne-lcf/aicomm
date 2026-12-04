@@ -1,4 +1,4 @@
-"""Static conformance check: does TorchCommsDist match what DLcomm calls?
+"""Static conformance check: does TorchCommsDist match what AIComm calls?
 
 Runs without torchcomms installed -- it compares the adapter's method names
 against the dist.* surface the collectives actually use, so a missing entry
@@ -13,11 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from dl_comm.comm import torchcomms_backend as tcb
+from aicomm.comm import torchcomms_backend as tcb
 
-SRC = Path(__file__).resolve().parents[1] / "dl_comm" / "comm" / "collectives.py"
-MAIN = Path(__file__).resolve().parents[1] / "dl_comm" / "dl_comm_main.py"
-PKG = Path(__file__).resolve().parents[1] / "dl_comm"
+SRC = Path(__file__).resolve().parents[1] / "aicomm" / "comm" / "collectives.py"
+MAIN = Path(__file__).resolve().parents[1] / "aicomm" / "aicomm_main.py"
+PKG = Path(__file__).resolve().parents[1] / "aicomm"
 
 
 def _dist_calls_used():
@@ -31,7 +31,7 @@ def _main_dist_calls_used():
 
 
 def _all_dist_calls_in_package():
-    """Every dist.<name> anywhere in dl_comm, excluding the adapter itself."""
+    """Every dist.<name> anywhere in aicomm, excluding the adapter itself."""
     names = set()
     for py in PKG.rglob("*.py"):
         if py.name == "torchcomms_backend.py":
@@ -60,9 +60,9 @@ def _dist_call_kwargs_in_package():
 
 
 def test_adapter_covers_every_dist_call_in_the_whole_package():
-    """Scan all of dl_comm, not just the two obvious files.
+    """Scan all of aicomm, not just the two obvious files.
 
-    The first version of this test checked collectives.py and dl_comm_main.py
+    The first version of this test checked collectives.py and aicomm_main.py
     only. comm_setup.py, system_info.py, validation.py and correctness.py also
     call dist.*, and missing one costs a full queue cycle to discover.
     """
@@ -71,7 +71,7 @@ def test_adapter_covers_every_dist_call_in_the_whole_package():
     missing = [n for n in used if not hasattr(tcb.TorchCommsDist, n)]
     assert not missing, (
         f"TorchCommsDist is missing {missing}. Full surface used across "
-        f"dl_comm: {used}"
+        f"aicomm: {used}"
     )
 
 
@@ -108,7 +108,7 @@ def test_adapter_covers_every_dist_call_the_main_loop_makes():
     assert used, "found no dist.* calls in the main loop -- the grep is wrong"
     missing = [name for name in used if not hasattr(tcb.TorchCommsDist, name)]
     assert not missing, (
-        f"TorchCommsDist is missing {missing}; dl_comm_main.py calls these. "
+        f"TorchCommsDist is missing {missing}; aicomm_main.py calls these. "
         f"Full surface used: {used}"
     )
 

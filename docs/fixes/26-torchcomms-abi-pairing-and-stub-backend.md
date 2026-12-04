@@ -91,8 +91,8 @@ stock 0.1.0    16 "XCCL <op> is not supported" strings
 The 0.3.0 build carries no unsupported-operation markers, including
 `all_to_all_v_single`. Stack selection is therefore explicit:
 
-- `DLCOMM_TC_STACK=frameworks` (default) — bootstraps, `all_reduce` only
-- `DLCOMM_TC_STACK=local` — torchcomms 0.3.0 with its matching torch,
+- `AICOMM_TC_STACK=frameworks` (default) — bootstraps, `all_reduce` only
+- `AICOMM_TC_STACK=local` — torchcomms 0.3.0 with its matching torch,
   copied into `stacks/torchcomms_0.3.0/` under this project (the origin is
   accepted as a deprecated alias)
 

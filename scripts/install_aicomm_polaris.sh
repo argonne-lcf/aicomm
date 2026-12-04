@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install aicomm on Polaris without the three problems that plain
-# `pip install aicomm` hits:
+# `pip install aicomm-benchmark` hits:
 #   1. PyPI torch is a CUDA 13 build; the working Polaris env uses cu128.
 #      -> install torch from the PyTorch cu128 index first.
 #   2. PyPI mpi4py ships a manylinux wheel with its own bundled MPICH, not
@@ -50,7 +50,7 @@ step "aicomm ($SRC)"
 if [ "$SRC" = git ]; then
   $PIP install -q --no-compile "git+https://github.com/argonne-lcf/aicomm.git"
 else
-  $PIP install -q --no-compile aicomm
+  $PIP install -q --no-compile aicomm-benchmark
 fi
 step "verify"
 "$VENV/bin/python" - <<'EOF'
@@ -60,8 +60,7 @@ print("torch", torch.__version__, "cuda", torch.version.cuda)
 print("mpi4py", mpi4py.__version__, "|", MPI.Get_library_version().splitlines()[0][:70])
 print("aicomm", aicomm.__file__)
 EOF
-# `aicomm --help` always fails (hydra needs --config-path/--config-name), so
-# check that a shipped example config loads instead. Needs a git clone for
+# Check a supplied example config when requested. Needs a git clone for
 # the example YAMLs: set AICOMM_EXAMPLE_YAML to one of them.
 if [ -n "${AICOMM_EXAMPLE_YAML:-}" ]; then
   (cd /tmp && "$VENV/bin/aicomm" --config-path="$(dirname "$AICOMM_EXAMPLE_YAML")" \

@@ -27,7 +27,7 @@
 #                    which implements only all_reduce and stubs the rest
 #   local            the 0.3.0 build, which implements 12 of 12 probed ops
 #
-# Select with: qsub -v DLCOMM_TC_STACK=local jobscript_all_layers.sh
+# Select with: qsub -v AICOMM_TC_STACK=local jobscript_all_layers.sh
 # ============================================================================
 
 if [[ -n "${PBS_O_WORKDIR:-}" && "${PBS_ENVIRONMENT:-}" == "PBS_BATCH" ]]; then
@@ -47,4 +47,5 @@ fi
 
 # The harness discovers its own scales, builds each layer inside the job, and
 # writes per-scale directories under validation/<timestamp>/.
+export AICOMM_REPO_ROOT="$REPO_ROOT"
 exec bash "$HARNESS"

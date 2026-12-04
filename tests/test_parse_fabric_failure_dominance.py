@@ -7,7 +7,7 @@ participant verified it.
 """
 import pytest
 
-from dl_comm.analysis.parse_fabric import parse_nixl_transfer
+from aicomm.analysis.parse_fabric import parse_nixl_transfer
 
 BLOCK = """---- size 1GiB (1073741824)
 [initiator r0 p0 x4820c7s6b1n0] best  0.042s -> 25.00 GB/s

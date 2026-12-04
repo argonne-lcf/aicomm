@@ -1,6 +1,6 @@
 # Example 17 — torchcomms through the standard runner
 
-Runs torchcomms as a DLcomm backend through `dl_comm.dl_comm_main`, driven by
+Runs torchcomms as a AIComm backend through `aicomm.aicomm_main`, driven by
 YAML like every other example. One Aurora node, 12 XPU ranks.
 
 ## Contents
@@ -14,7 +14,7 @@ YAML like every other example. One Aurora node, 12 XPU ranks.
 
 ```
 qsub jobscript_torchcomms.sh                              # torchcomms 0.1.0
-qsub -v DLCOMM_TC_STACK=local jobscript_torchcomms.sh     # torchcomms 0.3.0
+qsub -v AICOMM_TC_STACK=local jobscript_torchcomms.sh     # torchcomms 0.3.0
 ```
 
 Results are written to `logs/run_<timestamp>/`.
@@ -23,11 +23,11 @@ Results are written to `logs/run_<timestamp>/`.
 
 Example 16 runs the standalone comparison harness, which measures five layers
 side by side and produces the cross-layer table. This example runs torchcomms
-alone through the normal DLcomm entry point, so the backend is exercised
+alone through the normal AIComm entry point, so the backend is exercised
 through the same configuration, verification and reporting path as
 `torch.distributed`.
 
-Use this one to check that torchcomms behaves as a DLcomm backend; use example
+Use this one to check that torchcomms behaves as a AIComm backend; use example
 16 to compare it against the other layers.
 
 ## Which build is on `PYTHONPATH` decides what runs
@@ -41,7 +41,7 @@ This is the single most important variable in this example.
 
 With the default stack, expect one of the five sections to pass and four to
 report the operation as unsupported. That is the shipped build's limitation,
-not a DLcomm defect, and it is the reason the two operations that work
+not a AIComm defect, and it is the reason the two operations that work
 everywhere are ordered first in `order_of_run`.
 
 The jobscript prints `TC_VERSION`, `TORCH_VERSION` and `TC_PATH` before
@@ -62,6 +62,6 @@ Note that the 0.3.0 stack carries torch 2.13 while the other layers run torch
 
 ## Watchdog
 
-`DLCOMM_WATCHDOG=900` is set because the 0.3.0 communicator split path hangs
+`AICOMM_WATCHDOG=900` is set because the 0.3.0 communicator split path hangs
 at 12 ranks. A stub backend refuses an operation and returns, but a hang would
 otherwise consume the full walltime and produce no diagnostic output.

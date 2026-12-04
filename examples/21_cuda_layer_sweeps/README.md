@@ -31,7 +31,7 @@ and 2 nodes / 8 GPUs, so the two results are directly comparable.
 | `nixl` | op × memory | READ/WRITE × VRAM/DRAM |
 | | size | 4 KiB … 1 GiB |
 
-Message sizes sweep 4 KiB → 256 MiB (`DLCOMM_QUICK=1` shortens this to 1 MiB
+Message sizes sweep 4 KiB → 256 MiB (`AICOMM_QUICK=1` shortens this to 1 MiB
 for a smoke test).
 
 ### Cell count
@@ -102,13 +102,13 @@ qsub jobscript_sweep_1node.sh          # all layers
 qsub jobscript_sweep_2node.sh
 
 # exclude a known-broken layer without editing the driver
-qsub -v DLCOMM_LAYERS=fi,osu,nccl,torch_dist jobscript_sweep_1node.sh
+qsub -v AICOMM_LAYERS=fi,osu,nccl,torch_dist jobscript_sweep_1node.sh
 
 # fast smoke test
-qsub -v DLCOMM_QUICK=1 jobscript_sweep_1node.sh
+qsub -v AICOMM_QUICK=1 jobscript_sweep_1node.sh
 ```
 
-Results land in `$DLCOMM_RUN_DIR/sweep_results.csv`, one row per cell:
+Results land in `$AICOMM_RUN_DIR/sweep_results.csv`, one row per cell:
 
 ```
 layer,cell,axis,value,collective,dtype,extra,nodes,ranks,exit,rows,status,detail

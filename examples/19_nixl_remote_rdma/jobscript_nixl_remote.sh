@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -N dlcomm_nixl_remote
+#PBS -N aicomm_nixl_remote
 #PBS -l walltime=00:30:00
 #PBS -j oe
 #PBS -q workq
@@ -43,7 +43,7 @@
 set -uo pipefail
 
 PROJ="${PROJ:-$PWD}"
-REPO="${REPO:-$PROJ/DLcomm_benchmark}"
+REPO="${REPO:-$PROJ/aicomm}"
 
 # Activate the project venv unless the caller already supplied an interpreter.
 # PBS starts a login shell whose `python3` on this system is old enough to

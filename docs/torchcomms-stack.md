@@ -1,12 +1,12 @@
 # torchcomms 0.3.0 + matching PyTorch — local copy
 
 A working torchcomms 0.3.0 stack for Aurora, copied into
-`/lus/flare/projects/datascience/kaushik/stacks/torchcomms_0.3.0/` so DLcomm
+`/lus/flare/projects/datascience/kaushik/stacks/torchcomms_0.3.0/` so AIComm
 runs no longer depend on another user's home directory.
 
 ## Why this copy exists
 
-DLcomm's torchcomms layer needs a build that actually implements the
+AIComm's torchcomms layer needs a build that actually implements the
 collectives. The torchcomms shipped with `frameworks/2025.3.1` does not.
 
 | Stack | torchcomms | torch | Stub markers in `_comms_xccl.so` | Usable ops |
@@ -60,10 +60,10 @@ is not in effect.
 
 ## Selecting this stack
 
-DLcomm selects it with `DLCOMM_TC_STACK=local`:
+AIComm selects it with `AICOMM_TC_STACK=local`:
 
 ```bash
-qsub -v DLCOMM_TC_STACK=local examples/17_torchcomms/jobscript_torchcomms.sh
+qsub -v AICOMM_TC_STACK=local examples/17_torchcomms/jobscript_torchcomms.sh
 ```
 
 The selector takes `frameworks` (default) or `local`. No other value is
@@ -119,7 +119,7 @@ not for rebuilding. Rebuilding requires the upstream sources and the log above.
 ### `split()` hangs at 12 ranks
 
 oneCCL `split_communicator` → `onecclCommSplit` → `DefaultXcclApi::commSplit`
-does not return. DLcomm gates the call behind `DLCOMM_TC_SPLIT` and leaves it
+does not return. AIComm gates the call behind `AICOMM_TC_SPLIT` and leaves it
 off by default, building subcommunicators with `new_comm` over a `PrefixStore`
 instead (`TorchCommsDist._new_comm_for`).
 
@@ -152,12 +152,12 @@ Consequences for anything reading these runs:
   is the `[TASK-CORRECTNESS]` line per task (`checks=N failures=0 skipped=0`)
   together with the bandwidth tables. Absence of those lines means the run
   really did fail.
-- The race is in the stack, not in DLcomm, and it cannot corrupt results: it
+- The race is in the stack, not in AIComm, and it cannot corrupt results: it
   fires strictly after the last collective has completed and been verified.
 
 ## Version confound
 
-torchcomms here runs torch 2.13 while DLcomm's other layers run the module's
+torchcomms here runs torch 2.13 while AIComm's other layers run the module's
 torch 2.10, so a torchcomms-versus-`torch.distributed` comparison carries a
 torch version difference as well as a library difference. Measured on allgather
 at 24 ranks, the two agree within 4.0 % at 1 MiB and 1.2 % at 4 MiB, so the

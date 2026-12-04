@@ -9,27 +9,27 @@
 #PBS -o /dev/null
 
 # ============================================================================
-# torchcomms through the standard DLcomm runner, 1 node / 12 XPU ranks.
+# torchcomms through the standard AIComm runner, 1 node / 12 XPU ranks.
 #
 # Unlike example 16, which drives the standalone comparison harness, this runs
-# torchcomms through dl_comm.dl_comm_main with a YAML configuration -- the same
+# torchcomms through aicomm.aicomm_main with a YAML configuration -- the same
 # entry point as every other example. The backend is chosen in the YAML with
 # ccl_backend: torchcomms.
 #
 # Stack selection (the single most important variable here):
 #
-#   DLCOMM_TC_STACK=frameworks   torchcomms 0.1.0 from frameworks/2025.3.1.
+#   AICOMM_TC_STACK=frameworks   torchcomms 0.1.0 from frameworks/2025.3.1.
 #                                Implements all_reduce; the rest raise
 #                                "XCCL <op> is not supported now and will be
 #                                added later". Expect 1 of 5 sections to pass.
 #
-#   DLCOMM_TC_STACK=local        torchcomms 0.3.0 paired with the torch build
+#   AICOMM_TC_STACK=local        torchcomms 0.3.0 paired with the torch build
 #                                it was compiled against. 12 of 12 probed ops
 #                                work. Expect all 5 sections to pass.
 #
 # Submit as:
 #   qsub jobscript_torchcomms.sh                          # 0.1.0, default
-#   qsub -v DLCOMM_TC_STACK=local jobscript_torchcomms.sh     # 0.3.0
+#   qsub -v AICOMM_TC_STACK=local jobscript_torchcomms.sh     # 0.3.0
 #
 # The two components of a stack must be used as a matched pair. Mixing a
 # custom torch with an independently built torchcomms produces a segfault
@@ -53,7 +53,7 @@ cd "$WORKDIR"
 # ----------------------------------------------------------------------------
 # Stack selection
 # ----------------------------------------------------------------------------
-TC_STACK="${DLCOMM_TC_STACK:-frameworks}"
+TC_STACK="${AICOMM_TC_STACK:-frameworks}"
 
 # The 0.3.0 stack lives under this project. It is byte-identical to the build
 # it was copied from (md5-verified on the torchcomms .so files and libc10.so).
@@ -100,22 +100,22 @@ export ONEAPI_DEVICE_SELECTOR=level_zero:gpu
 
 # A stub backend refuses an operation rather than hanging, but the 0.3.0
 # communicator split path does hang at 12 ranks, so the watchdog stays on.
-export DLCOMM_WATCHDOG=900
-export DLCOMM_VERDICT_TIMEOUT=120
+export AICOMM_WATCHDOG=900
+export AICOMM_VERDICT_TIMEOUT=120
 
 RUN_TIMESTAMP=$(date '+%Y%m%d_%H%M%S')
 RUN_LOG_DIR="$SCRIPT_DIR/logs/run_${RUN_TIMESTAMP}"
 export RUN_LOG_DIR
 export TERMINAL_LOG_FILE="$RUN_LOG_DIR/terminal_output.log"
-export DL_COMM_LOG_DIR="$RUN_LOG_DIR"
+export AICOMM_LOG_DIR="$RUN_LOG_DIR"
 mkdir -p "$RUN_LOG_DIR"
 
 # Which YAML to run. Defaults to the single-node configuration; override with
-#   qsub -l select=2:ncpus=208 -v DLCOMM_CONFIG=17_torchcomms_xccl_2node ...
+#   qsub -l select=2:ncpus=208 -v AICOMM_CONFIG=17_torchcomms_xccl_2node ...
 # The single-node file is deliberately not parameterised by node count: its
 # tasks declare 12 ranks, and the launch-geometry validator correctly rejects
 # it under a 2-node allocation rather than leaving 12 ranks idle.
-CONFIG_NAME="${DLCOMM_CONFIG:-17_torchcomms_xccl}"
+CONFIG_NAME="${AICOMM_CONFIG:-17_torchcomms_xccl}"
 
 NNODES=`wc -l < $PBS_NODEFILE`
 RANKS_PER_NODE=12
@@ -145,7 +145,7 @@ print('TC_PATH=' + torchcomms.__file__)
         --cpu-bind depth \
         --pmi=pmix \
         --envall \
-        python3 -m dl_comm.dl_comm_main --config-path="$SCRIPT_DIR" --config-name="$CONFIG_NAME" 2>&1 | tee -a "$TERMINAL_LOG_FILE"
+        python3 -m aicomm.aicomm_main --config-path="$SCRIPT_DIR" --config-name="$CONFIG_NAME" 2>&1 | tee -a "$TERMINAL_LOG_FILE"
 
 EXIT_STATUS=${PIPESTATUS[0]}
 exit $EXIT_STATUS

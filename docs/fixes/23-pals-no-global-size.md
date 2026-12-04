@@ -64,11 +64,11 @@ This is an upstream gap on Aurora's launcher, not a misconfiguration.
 ```sh
 export RANK="$PALS_RANKID"
 export LOCAL_RANK="$PALS_LOCAL_RANKID"
-export WORLD_SIZE="$(( PALS_LOCAL_SIZE * DLCOMM_NNODES ))"
+export WORLD_SIZE="$(( PALS_LOCAL_SIZE * AICOMM_NNODES ))"
 export PMI_RANK="$RANK"  PMI_SIZE="$WORLD_SIZE"  PALS_SIZE="$WORLD_SIZE"
 ```
 
-`DLCOMM_NNODES` comes from `PBS_NODEFILE` in the job script. `PMI_*` and
+`AICOMM_NNODES` comes from `PBS_NODEFILE` in the job script. `PMI_*` and
 `PALS_*` are both set so the C++ and Python paths cannot discover different
 topologies.
 
@@ -82,13 +82,13 @@ Locally, before spending a queue slot:
 
 | input | RANK | WORLD_SIZE |
 |---|---|---|
-| `PALS_RANKID=3  PALS_LOCAL_SIZE=12  DLCOMM_NNODES=1` | 3 | 12 |
-| `PALS_RANKID=13 PALS_LOCAL_SIZE=12 DLCOMM_NNODES=2` | 13 | 24 |
+| `PALS_RANKID=3  PALS_LOCAL_SIZE=12  AICOMM_NNODES=1` | 3 | 12 |
+| `PALS_RANKID=13 PALS_LOCAL_SIZE=12 AICOMM_NNODES=2` | 13 | 24 |
 
 Both guards were confirmed to fire:
 
 ```
-DLCOMM_NNODES: caller must export DLCOMM_NNODES from PBS_NODEFILE
+AICOMM_NNODES: caller must export AICOMM_NNODES from PBS_NODEFILE
 MASTER_ADDR: caller must export MASTER_ADDR
 ```
 

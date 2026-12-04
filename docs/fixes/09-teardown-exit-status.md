@@ -3,7 +3,7 @@
 **Status:** fixed; not recurred since, but unproven
 
 **Severity:** high — a signal death can mask a correctness failure
-**File:** `dl_comm/dl_comm_main.py`
+**File:** `aicomm/aicomm_main.py`
 **Found by:** Aurora validation job 8824234
 
 ## Defect
@@ -12,7 +12,7 @@ A clean 24-rank run on two Aurora nodes completed all measurement work and
 printed its final banner, then died:
 
 ```
-[2026-09-13 15:12:01,569][DL_COMM][INFO] - [EXIT] All Done.
+[2026-09-13 15:12:01,569][AICOMM][INFO] - [EXIT] All Done.
 x4217c5s2b0n0: rank 5 died from signal 11
 x4217c5s2b0n0: rank 0 died from signal 15
 RUN_B_EXIT=143   (expected 0)
@@ -47,7 +47,7 @@ if framework == "pytorch":
     try:
         dist.destroy_process_group()
     except Exception as exc:
-        print(f"[dl_comm] destroy_process_group raised (ignored): {exc}", flush=True)
+        print(f"[aicomm] destroy_process_group raised (ignored): {exc}", flush=True)
 ...
 sys.stdout.flush()
 sys.stderr.flush()
@@ -73,8 +73,8 @@ The torchcomms 0.3.0 stack has its own variant of the same upstream defect,
 with a different stack trace: `TorchCommXCCL::timeoutWatchdog()` →
 `TorchWorkXCCLQueue::garbageCollect()` → `~TorchCommXCCL()` →
 `onecclCommUserRank()`, reaching oneCCL after it has finalized. It is described
-in `docs/torchcomms-stack.md`. The `os._exit` latch here protects DLcomm's own
+in `docs/torchcomms-stack.md`. The `os._exit` latch here protects AIComm's own
 runs from it: example 17 at 12 ranks exits 0 (job 8826362). Standalone probes
-that do not route through `dl_comm_main` are unprotected and can still report a
+that do not route through `aicomm_main` are unprotected and can still report a
 signal death after producing complete, correct output — judge those by their
 printed verdicts, not their exit status.

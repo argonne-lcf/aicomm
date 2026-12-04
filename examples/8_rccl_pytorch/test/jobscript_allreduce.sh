@@ -14,7 +14,7 @@
 
 # Load recommended modules
 module load cray-python
-export PYTHONPATH=/opt/cray/pe/python/3.11.7/:/lustre/orion/gen008/proj-shared/kaushik/dlcomm-test/packs:/lustre/orion/gen008/proj-shared/kaushik/dlcomm-test/dlcomm-pip
+export PYTHONPATH=/opt/cray/pe/python/3.11.7/:/lustre/orion/gen008/proj-shared/kaushik/aicomm-test/packs:/lustre/orion/gen008/proj-shared/kaushik/aicomm-test/aicomm-pip
  
 
 # Set rendezvous variables

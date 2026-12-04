@@ -3,7 +3,7 @@
 **Status:** implemented; located the sendrecv_async deadlock (job 8824532)
 
 **Severity:** high — a hang destroys the evidence a benchmark run exists to produce
-**File:** `dl_comm/dl_comm_main.py`, `validate_on_aurora.sh`
+**File:** `aicomm/aicomm_main.py`, `validate_on_aurora.sh`
 **Found by:** Aurora validation jobs 8824276 and 8824405
 
 ## Problem
@@ -35,7 +35,7 @@ dedicated thread and, if the timer is not cancelled, prints the Python stack of
 every thread on every rank and exits:
 
 ```python
-_watchdog_s = float(os.environ.get("DLCOMM_WATCHDOG", "600"))
+_watchdog_s = float(os.environ.get("AICOMM_WATCHDOG", "600"))
 if _watchdog_s > 0:
     faulthandler.enable()
     faulthandler.dump_traceback_later(_watchdog_s, exit=True)
@@ -47,7 +47,7 @@ if _watchdog_s > 0:
 only a signal number. `SIGUSR1` allows dumping a stack on demand from a running
 job without killing it.
 
-Default 600 s; the validation harness sets `DLCOMM_WATCHDOG=240` so a hang
+Default 600 s; the validation harness sets `AICOMM_WATCHDOG=240` so a hang
 surfaces in four minutes instead of at the walltime limit.
 
 ## Verification
@@ -56,7 +56,7 @@ An unfired threshold is untested, so the watchdog was made to fire against a
 deliberate deadlock:
 
 ```
-$ DLCOMM_WATCHDOG=5 python wd_test.py
+$ AICOMM_WATCHDOG=5 python wd_test.py
 entering hang
 Timeout (0:00:05)!
 Thread 0x0000f44e26805020 (most recent call first):

@@ -8,13 +8,13 @@ import time
 
 import pytest
 
-from dl_comm.timer import timer, reset_times, set_sync_device, TIMES
+from aicomm.timer import timer, reset_times, set_sync_device, TIMES
 
-# `dl_comm.timer.timer` as an attribute resolves to the re-exported FUNCTION,
-# not the submodule, because dl_comm/timer/__init__.py does
+# `aicomm.timer.timer` as an attribute resolves to the re-exported FUNCTION,
+# not the submodule, because aicomm/timer/__init__.py does
 # `from .timer import timer`. Load the submodule explicitly so monkeypatching
 # targets the right object.
-timer_mod = importlib.import_module("dl_comm.timer.timer")
+timer_mod = importlib.import_module("aicomm.timer.timer")
 
 
 @pytest.fixture(autouse=True)

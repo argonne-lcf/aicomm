@@ -3,12 +3,12 @@
 **Status:** builds and runs at 12 and 24 ranks. Collective figures below are
 measured; `reduce_scatter` is **retracted pending a re-run** (see "Retracted
 numbers").
-**File:** `dl_comm/ccl/ccl_bench.cpp`
+**File:** `aicomm/ccl/ccl_bench.cpp`
 **Jobs:** 8824748 (first compile), 8825050, 8825296 (measured)
 
 ## Why the layer exists
 
-DLcomm measured two layers: MPI through OSU, and PyTorch. A slow `allreduce` in
+AIComm measured two layers: MPI through OSU, and PyTorch. A slow `allreduce` in
 PyTorch could be the framework, the communication library, or the fabric, and
 nothing in the benchmark could separate them.
 
@@ -22,9 +22,9 @@ Selected at compile time, exactly one:
 
 | Flag | Library | Runs on Aurora |
 |---|---|---|
-| `-DDLCOMM_XCCL` | oneCCL | yes (default) |
-| `-DDLCOMM_NCCL` | NCCL | no — no NVIDIA device |
-| `-DDLCOMM_RCCL` | RCCL | no — no AMD device |
+| `-DAICOMM_XCCL` | oneCCL | yes (default) |
+| `-DAICOMM_NCCL` | NCCL | no — no NVIDIA device |
+| `-DAICOMM_RCCL` | RCCL | no — no AMD device |
 
 NCCL and RCCL sit behind compile guards rather than being omitted, so they stay
 compilable and reviewable for a machine that can run them.
@@ -37,7 +37,7 @@ Collectives: `allreduce`, `allgather`, `alltoall`, `broadcast`, `reduce`,
 ## Build
 
 ```
-mpicxx -fsycl -O2 -DDLCOMM_XCCL ccl_bench.cpp -o ccl_bench \
+mpicxx -fsycl -O2 -DAICOMM_XCCL ccl_bench.cpp -o ccl_bench \
     -I$CCL_ROOT/include -L$CCL_ROOT/lib -lccl
 ```
 
@@ -116,7 +116,7 @@ needs to run against emitted records, not synthetic ones.
 ## Comparability
 
 Bus bandwidth uses the same per-collective factors as
-`dl_comm/analysis/bandwidth.py`:
+`aicomm/analysis/bandwidth.py`:
 
 ```
 allreduce                      2(n-1)/n
@@ -127,6 +127,6 @@ sendrecv                         1
 ```
 
 Output is one `LAYER=cpp_ccl` line per (collective, size), parsed by
-`dl_comm.analysis.parse_layers`. Buffers are device-resident, so these figures
+`aicomm.analysis.parse_layers`. Buffers are device-resident, so these figures
 are same-path with the torch layers and not with OSU (see the README section on
 cross-layer comparison).

@@ -3,7 +3,7 @@
 **Status:** fixed; found by job 8824276
 
 **Severity:** high — a hang consumes the full walltime and reports nothing
-**File:** `dl_comm/dl_comm_main.py`
+**File:** `aicomm/aicomm_main.py`
 **Found by:** Aurora validation job 8824276
 
 ## Symptom
@@ -55,7 +55,7 @@ while not _req.Test():
 still execute code — it prints which rank it is and how many were expected,
 then aborts the job with status 3 instead of hanging.
 
-The timeout is `DLCOMM_VERDICT_TIMEOUT` seconds, default 120.
+The timeout is `AICOMM_VERDICT_TIMEOUT` seconds, default 120.
 
 ## Why abort rather than skip the verdict
 

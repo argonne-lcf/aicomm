@@ -5,7 +5,7 @@ barrier          : on
 device_type      : gpu
 memory_source    : gpu
 
-# torchcomms through the standard DLcomm runner (fix 17).
+# torchcomms through the standard AIComm runner (fix 17).
 #
 # torchcomms is Meta's experimental replacement for torch.distributed. It is
 # selected here exactly like any other backend -- ccl_backend: torchcomms --

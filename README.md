@@ -1,40 +1,40 @@
-# Deep Learning Communication (DLcomm) Benchmark
+# Deep Learning Communication (AIComm) Benchmark
 
-**DLComm** is a communication benchmark designed for Deep Learning and AI workloads. Collective communication performance is often the primary bottleneck in AI training, inference, reasoning, and large-scale applications. DLComm emulates the communication patterns of the latest large language models (LLMs) and AI applications at scale, specifically targeting deployments of 50,000 GPUs and beyond.
+**AIComm** is a communication benchmark designed for Deep Learning and AI workloads. Collective communication performance is often the primary bottleneck in AI training, inference, reasoning, and large-scale applications. AIComm emulates the communication patterns of the latest large language models (LLMs) and AI applications at scale, specifically targeting deployments of 50,000 GPUs and beyond.
 
-The benchmark is provided as an executable that can be configured to test various communication patterns within different AI distributed runtime frameworks. It uses a modular design to support all levels of communicator groups across GPUs, with flexible configurations for payload sizes, AI frameworks, and collective communication backends. DLComm enables testing on diverse systems, supports modifying scale-up and scale-out algorithms, and verifies correctness after communication operations.
+The benchmark is provided as an executable that can be configured to test various communication patterns within different AI distributed runtime frameworks. It uses a modular design to support all levels of communicator groups across GPUs, with flexible configurations for payload sizes, AI frameworks, and collective communication backends. AIComm enables testing on diverse systems, supports modifying scale-up and scale-out algorithms, and verifies correctness after communication operations.
 
-Unlike traditional communication benchmarks, DLComm is built with the philosophy of reflecting real-world communication performance of the application as accurately as possible. It captures the interplay between Python runtimes, AI frameworks, and collective communication libraries (CCL) to provide insights that are directly relevant to actual AI workloads.
+Unlike traditional communication benchmarks, AIComm is built with the philosophy of reflecting real-world communication performance of the application as accurately as possible. It captures the interplay between Python runtimes, AI frameworks, and collective communication libraries (CCL) to provide insights that are directly relevant to actual AI workloads.
 
-The figure below illustrates a simple model of how DLComm can form different communication groups across GPUs on multiple compute nodes. It shows how GPUs can be selected within nodes, across nodes, or as a flat group, allowing users to explicitly specify which GPU IDs participate in each collective communication group.
+The figure below illustrates a simple model of how AIComm can form different communication groups across GPUs on multiple compute nodes. It shows how GPUs can be selected within nodes, across nodes, or as a flat group, allowing users to explicitly specify which GPU IDs participate in each collective communication group.
 
-<img src="tools/DLcomm_modes_readme.png" style="width: 95%;">
-<img src="tools/DLcomm_logo.gif" style="width: 25%;">
+<img src="tools/AIComm_modes_readme.png" style="width: 95%;">
+<img src="tools/AIComm_logo.gif" style="width: 25%;">
 
-## Installation and running DLCOMM
+## Installation and running AICOMM
 
 Requires Python 3.9-3.13 (hydra-core 1.3.x does not start on Python 3.14).
 
 ```bash
-pip install dlcomm            # latest release from PyPI
+pip install aicomm            # latest release from PyPI
 # or the current master:
-pip install git+https://github.com/argonne-lcf/DLcomm_benchmark.git
+pip install git+https://github.com/argonne-lcf/aicomm.git
 ```
 
 The example configs live in `examples/` in this repository, so clone it to get them.
-`dlcomm` needs a config to start (`dlcomm --help` alone fails, by Hydra design):
+`aicomm --help` works with a packaged one-XPU default configuration. Supply an example config for your system and launch geometry. See [migration instructions](docs/MIGRATING_TO_AICOMM.md); `pip install aicomm` requires publication of the renamed package, independently of this repository rename.
 
 ### ALCF Installation
 
 ```bash
 module load frameworks
 
-export DLCOMM_INSTALL_PATH=/path_to/dlcomm-install-dir
+export AICOMM_INSTALL_PATH=/path_to/aicomm-install-dir
 
-python -m pip install --target "$DLCOMM_INSTALL_PATH" dlcomm
+python -m pip install --target "$AICOMM_INSTALL_PATH" aicomm
 
-export PYTHONPATH="$DLCOMM_INSTALL_PATH${PYTHONPATH:+:$PYTHONPATH}"
-export PATH="$DLCOMM_INSTALL_PATH/bin:$PATH"
+export PYTHONPATH="$AICOMM_INSTALL_PATH${PYTHONPATH:+:$PYTHONPATH}"
+export PATH="$AICOMM_INSTALL_PATH/bin:$PATH"
 ```
 
 ## Running the benchmark
@@ -138,7 +138,7 @@ across-node-allreduce:
 
 ### RCCL with PyTorch
 
-DLcomm supports AMD's ROCm Collective Communications Library (RCCL) for AMD GPU systems. The `examples/8_rccl_pytorch/` directory demonstrates comprehensive collective communication testing with RCCL backend.
+AIComm supports AMD's ROCm Collective Communications Library (RCCL) for AMD GPU systems. The `examples/8_rccl_pytorch/` directory demonstrates comprehensive collective communication testing with RCCL backend.
 
 **Key Features:**
 
@@ -160,14 +160,14 @@ export MASTER_ADDR=$(ip -4 addr show dev hsn0 | awk '/inet/{print $2}' | cut -d/
 
 # SLURM execution
 srun --ntasks=16 --export=ALL --cpu-bind=threads \
-  python3 -m dl_comm.dl_comm_main \
+  python3 -m aicomm.aicomm_main \
   --config-path="$SCRIPT_DIR" \
   --config-name=8_rccl_pytorch
 ```
 
 ### JAX Support (Experimental)
 
-DLcomm provides experimental support for JAX framework with limited collective operations. The `examples/9_rccl_jax/` directory demonstrates JAX integration.
+AIComm provides experimental support for JAX framework with limited collective operations. The `examples/9_rccl_jax/` directory demonstrates JAX integration.
 
 **Current Limitations:**
 
@@ -198,7 +198,7 @@ export COORDINATOR_PORT=1234
 
 # SLURM execution with JAX-specific parameters
 srun --ntasks=16 --gpus-per-task=1 --cpus-per-task=1 --export=ALL \
-  python3 -m dl_comm.dl_comm_main \
+  python3 -m aicomm.aicomm_main \
   --config-path="$SCRIPT_DIR" \
   --config-name=9_rccl_jax
 ```
@@ -208,7 +208,7 @@ srun --ntasks=16 --gpus-per-task=1 --cpus-per-task=1 --export=ALL \
 
 ## Correctness Verification
 
-DLComm includes built-in correctness verification for all collective operations. When `verify_correctness: on` is set in the configuration:
+AIComm includes built-in correctness verification for all collective operations. When `verify_correctness: on` is set in the configuration:
 
 - **Verification Scope**: Correctness is checked on **all iterations** to ensure consistent behavior
 - **Failure-Only Reporting**: Correctness results are **only printed when failures occur** to reduce log noise
@@ -217,13 +217,13 @@ DLComm includes built-in correctness verification for all collective operations.
 
 ## Cross-layer comparison
 
-`dl_comm.analysis.compare_layers` places OSU/MPI, C++ oneCCL, C++ SYCL transfer, torch.distributed and torchcomms side by side for the same operation and message size.
+`aicomm.analysis.compare_layers` places OSU/MPI, C++ oneCCL, C++ SYCL transfer, torch.distributed and torchcomms side by side for the same operation and message size.
 
 
 ## How to contribute
 
 We welcome contributions from the community to the benchmark code.
-If you would like to contribute, please submit an issue to https://github.com/argonne-lcf/DLcomm_benchmark/issues, and contact ALCF DLCOMM team, Kaushik Velusamy at kaushik.v@anl.gov , Musa Cim at mtc5693@psu.edu
+If you would like to contribute, please submit an issue to https://github.com/argonne-lcf/aicomm/issues, and contact ALCF AICOMM team, Kaushik Velusamy at kaushik.v@anl.gov , Musa Cim at mtc5693@psu.edu
 
 ## Citation and Reference
 

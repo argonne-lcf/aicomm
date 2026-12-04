@@ -16,17 +16,17 @@
 # are unset, so every rank saw world=1 and XCCL bootstrap segfaulted
 # (8824754, 8824771) or aborted on the guard (8824781).
 #
-# The global size is derivable: ranks-per-node times node count. DLCOMM_NNODES
+# The global size is derivable: ranks-per-node times node count. AICOMM_NNODES
 # must be exported by the caller, which knows it from PBS_NODEFILE.
 set -u
 
 : "${PALS_RANKID:?not running under the PALS launcher}"
 : "${PALS_LOCAL_SIZE:?PALS_LOCAL_SIZE unset}"
-: "${DLCOMM_NNODES:?caller must export DLCOMM_NNODES from PBS_NODEFILE}"
+: "${AICOMM_NNODES:?caller must export AICOMM_NNODES from PBS_NODEFILE}"
 
 export RANK="$PALS_RANKID"
 export LOCAL_RANK="${PALS_LOCAL_RANKID:-0}"
-export WORLD_SIZE="$(( PALS_LOCAL_SIZE * DLCOMM_NNODES ))"
+export WORLD_SIZE="$(( PALS_LOCAL_SIZE * AICOMM_NNODES ))"
 
 # Do NOT set PMI_RANK/PMI_SIZE here. MPICH reads the PMI_* namespace for its
 # own bootstrap, so overwriting it corrupts MPI_Init and every MPI-backed
@@ -50,7 +50,7 @@ export PALS_SIZE="$WORLD_SIZE"
 export MASTER_PORT="${MASTER_PORT:-29522}"
 
 if [ "$RANK" = "0" ]; then
-    echo "pals_env: world=$WORLD_SIZE ppn=$PALS_LOCAL_SIZE nodes=$DLCOMM_NNODES" \
+    echo "pals_env: world=$WORLD_SIZE ppn=$PALS_LOCAL_SIZE nodes=$AICOMM_NNODES" \
          "master=$MASTER_ADDR:$MASTER_PORT" >&2
 fi
 

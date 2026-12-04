@@ -9,9 +9,9 @@
 
 # Per-layer option sweep, 1 node, all 4 GPUs.
 #
-# Layers are selected with DLCOMM_LAYERS so a known-broken layer can be
+# Layers are selected with AICOMM_LAYERS so a known-broken layer can be
 # excluded without editing the driver:
-#   qsub -v DLCOMM_LAYERS=fi,osu,nccl,torch_dist jobscript_sweep_1node.sh
+#   qsub -v AICOMM_LAYERS=fi,osu,nccl,torch_dist jobscript_sweep_1node.sh
 set -uo pipefail
 W=/home/kaushikvelusamy/Dynamo_Slingshot_tara
 cd "$W"
@@ -25,12 +25,12 @@ module unload darshan 2>/dev/null   # injects a lib that breaks every binary
 export TMPDIR=/tmp/${PBS_JOBID}
 mkdir -p "$TMPDIR"
 
-export DLCOMM_WORKDIR=$W
-export DLCOMM_NNODES=1
-export DLCOMM_GPUS_PER_NODE=4
-export DLCOMM_RUN_DIR=$W/sweeps_${PBS_JOBID}/1node
-export DLCOMM_LAYERS=${DLCOMM_LAYERS:-fi,osu,nccl,torch_dist,nixl}
-export DLCOMM_QUICK=${DLCOMM_QUICK:-0}
+export AICOMM_WORKDIR=$W
+export AICOMM_NNODES=1
+export AICOMM_GPUS_PER_NODE=4
+export AICOMM_RUN_DIR=$W/sweeps_${PBS_JOBID}/1node
+export AICOMM_LAYERS=${AICOMM_LAYERS:-fi,osu,nccl,torch_dist,nixl}
+export AICOMM_QUICK=${AICOMM_QUICK:-0}
 
 echo "=== node inventory ==="
 nvidia-smi --query-gpu=index,name,memory.total --format=csv 2>&1 | head -6

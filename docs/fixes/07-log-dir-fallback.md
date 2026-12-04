@@ -3,7 +3,7 @@
 **Status:** fixed; found by job 8824221
 
 **Severity:** medium — the benchmark was unrunnable except via its own jobscripts
-**File:** `dl_comm/dl_comm_main.py`
+**File:** `aicomm/aicomm_main.py`
 **Found by:** Aurora validation job 8824221, not by code review
 
 ## Defect
@@ -19,7 +19,7 @@ other launch path — a plain `mpiexec`, a CI harness, an interactive debug
 session — died with an unhandled `KeyError` before a single collective ran:
 
 ```
-File "dl_comm/dl_comm_main.py", line 94, in main
+File "aicomm/aicomm_main.py", line 94, in main
   log_dir = os.environ["RUN_LOG_DIR"]
 KeyError: 'RUN_LOG_DIR'
 ```
@@ -28,16 +28,16 @@ All 24 ranks aborted at startup.
 
 ## Fix
 
-Accept `RUN_LOG_DIR` or `DL_COMM_LOG_DIR`, and otherwise fall back to a
+Accept `RUN_LOG_DIR` or `AICOMM_LOG_DIR`, and otherwise fall back to a
 timestamped directory under the current working directory, announcing the
 choice rather than failing:
 
 ```python
-log_dir = os.environ.get("RUN_LOG_DIR") or os.environ.get("DL_COMM_LOG_DIR")
+log_dir = os.environ.get("RUN_LOG_DIR") or os.environ.get("AICOMM_LOG_DIR")
 if not log_dir:
     log_dir = os.path.join(os.getcwd(), "logs",
                            f"run_{time.strftime('%Y%m%d_%H%M%S')}")
-    print(f"[dl_comm] RUN_LOG_DIR not set; logging to {log_dir}", flush=True)
+    print(f"[aicomm] RUN_LOG_DIR not set; logging to {log_dir}", flush=True)
 os.makedirs(log_dir, exist_ok=True)
 ```
 

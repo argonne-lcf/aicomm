@@ -5,7 +5,7 @@ See ``docs/fixes/03-rank-topology-validation.md``.
 
 import pytest
 
-from dl_comm.config.topology import (
+from aicomm.config.topology import (
     covered_ranks,
     expected_rank_count,
     validate_rank_topology,

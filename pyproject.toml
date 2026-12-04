@@ -3,8 +3,8 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dlcomm"
-version = "0.4.2"
+name = "aicomm"
+version = "0.5.0"
 description = "Distributed GPU Communication Benchmarking Framework for Deep Learning"
 authors = [
     { name = "Musa Cim", email = "musaoguzhancim@gmail.com" },
@@ -17,7 +17,7 @@ readme = "README.md"
 # mechanical fix. Add LICENSE and re-enable the line below.
 # license = { file = "LICENSE" }
 # hydra-core 1.3.x (latest stable, 1.3.8) crashes on Python 3.14 argparse
-# ("ValueError: badly formed help string") every time dlcomm starts.
+# ("ValueError: badly formed help string") every time aicomm starts.
 requires-python = ">=3.9,<3.14"
 keywords = ["deep-learning", "gpu", "communication", "benchmark", "mpi", "distributed", "pytorch", "ccl"]
 classifiers = [
@@ -37,6 +37,7 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
 ]
 dependencies = [
+    "numpy>=1.23",
     "mpi4py>=3.1.0",
     "hydra-core>=1.1.0",
     "omegaconf>=2.1.0",
@@ -46,13 +47,14 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/argonne-lcf/DLcomm_benchmark"
-Documentation = "https://github.com/argonne-lcf/DLcomm_benchmark"
-Repository = "https://github.com/argonne-lcf/DLcomm_benchmark"
-"Bug Tracker" = "https://github.com/argonne-lcf/DLcomm_benchmark/issues"
+Homepage = "https://github.com/argonne-lcf/aicomm"
+Documentation = "https://github.com/argonne-lcf/aicomm"
+Repository = "https://github.com/argonne-lcf/aicomm"
+"Bug Tracker" = "https://github.com/argonne-lcf/aicomm/issues"
 
 [project.scripts]
-dlcomm = "dl_comm.dl_comm_main:main"
+aicomm = "aicomm.aicomm_main:main"
+dlcomm = "dl_comm:main"
 
 [project.optional-dependencies]
 intel = [
@@ -68,7 +70,7 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["dl_comm*"]
+include = ["aicomm*", "dl_comm*"]
 
 [tool.setuptools.package-data]
-"dl_comm" = ["config/*.yaml", "config/*.json"]
+"aicomm" = ["config/*.yaml", "config/*.json"]

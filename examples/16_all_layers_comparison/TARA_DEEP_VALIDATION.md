@@ -20,7 +20,7 @@ iteration, outside timing. Exact rank/index/iteration-dependent inputs cover
 allreduce, allgather, broadcast, reduce, reduce_scatter, sendrecv, and alltoall.
 GPU/NCCL calls are checked; failures are aggregated across MPI ranks and cause
 nonzero exit. Rows report CHECKS/FAILURES/VERIFIED_ITERS/STATUS.
-`DLCOMM_INJECT_CORRUPTION=1` deliberately changes one participating output tail
+`AICOMM_INJECT_CORRUPTION=1` deliberately changes one participating output tail
 and is for negative validation only; never use it in performance runs.
 
 Job 11748 (two nodes/eight GPUs, five sizes, 25 verified iterations):
@@ -49,6 +49,6 @@ NIXL manual READ whole-buffer checks passed all sizes:
 VRAM 1/2/4 MiB: 54.96/96.03/182.64 us;
 DRAM 1/2/4 MiB: 21.69/32.43/53.66 us.
 The separate 1 GiB READ control measured 13.86 GB/s, not small-message parity.
-Raw evidence: `/home/kaushikvelusamy/dlcomm-tara-fix-runs/results/` on Tara.
+Raw evidence: `/home/kaushikvelusamy/aicomm-tara-fix-runs/results/` on Tara.
 119 CSV rows include summaries: 114 PASS, three platform NA, two unsupported
 WRITE rows. They are not 119 independent tests.

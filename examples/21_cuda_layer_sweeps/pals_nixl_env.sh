@@ -5,7 +5,7 @@
 # directory, and the custom CXI-enabled libfabric this stack was built against.
 # Without NIXL_PLUGIN_DIR the agent comes up with no backends and the
 # LIBFABRIC backend request fails at agent construction.
-W=${DLCOMM_WORKDIR:-$HOME/Dynamo_Slingshot_tara}
+W=${AICOMM_WORKDIR:-$HOME/Dynamo_Slingshot_tara}
 export NIXL_INSTALL_DIR=$W/nixl/nixl_install
 export UCX_INSTALL=$W/ucx_install
 export CUSTOM_LIBFABRIC=$W/shs-libfabric-install

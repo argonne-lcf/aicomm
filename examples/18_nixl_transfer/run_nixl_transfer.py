@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     torch.zeros(1, device=device)
     torch.cuda.synchronize()
 
-    from dl_comm.transfer import nixl_transfer as nt
+    from aicomm.transfer import nixl_transfer as nt
 
     if not nt.available():
         print("NIXL_SKIP nixl package not importable", flush=True)

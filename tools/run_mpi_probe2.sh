@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#PBS -N dlcomm_mpiprobe2
+#PBS -N aicomm_mpiprobe2
 #PBS -l select=1:ncpus=208
 #PBS -l walltime=00:15:00
 #PBS -q debug-scaling
@@ -8,7 +8,7 @@
 #PBS -j oe
 
 set -u
-cd /lus/flare/projects/datascience/kaushik/DLcomm
+cd /lus/flare/projects/datascience/kaushik/AIComm
 set +u; module load frameworks/2025.3.1 >/dev/null 2>&1; set -u
 
 MPIEXEC=/opt/cray/pals/1.8/bin/mpiexec
@@ -16,7 +16,7 @@ PY=$(command -v python)
 
 # The previous probe's case C failed on my own missing export, not on torch.
 # The guard in pals_env.sh fired correctly; supply the value this time.
-export DLCOMM_NNODES=1
+export AICOMM_NNODES=1
 export MASTER_ADDR=$(hostname)
 NR=12
 

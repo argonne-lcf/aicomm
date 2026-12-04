@@ -1,4 +1,4 @@
-# Runtime dependencies for the DLcomm benchmark.
+# Runtime dependencies for the AIComm benchmark.
 #
 # The benchmark cannot run without torch and mpi4py 
 

@@ -1,9 +1,9 @@
-"""Tests for DLcomm-vs-OSU comparison."""
+"""Tests for AIComm-vs-OSU comparison."""
 
 import pytest
 
-from dl_comm.osu.compare import compare, format_table
-from dl_comm.osu.runner import parse_osu_output
+from aicomm.osu.compare import compare, format_table
+from aicomm.osu.runner import parse_osu_output
 
 BW = parse_osu_output(
     "# OSU MPI Bandwidth Test v7.1\n"
@@ -13,8 +13,8 @@ BW = parse_osu_output(
 
 
 def test_ratio_is_computed_from_normalised_units():
-    """20000 MB/s == 2e10 B/s; a DLcomm 1e10 B/s is exactly half."""
-    c = compare("sendrecv", 4194304, 1.0e10, BW, dlcomm_buffer='host', osu_buffer='host')
+    """20000 MB/s == 2e10 B/s; a AIComm 1e10 B/s is exactly half."""
+    c = compare("sendrecv", 4194304, 1.0e10, BW, aicomm_buffer='host', osu_buffer='host')
     assert c.status == "ok"
     assert c.osu_bps == pytest.approx(2.0e10)
     assert c.ratio == pytest.approx(0.5)
@@ -42,16 +42,16 @@ def test_absent_osu_run_reports_no_reference():
     assert c.ratio is None
 
 
-def test_missing_dlcomm_measurement_is_reported():
+def test_missing_aicomm_measurement_is_reported():
     c = compare("sendrecv", 4194304, None, BW)
-    assert c.status == "no_dlcomm_measurement"
+    assert c.status == "no_aicomm_measurement"
     assert c.ratio is None
 
 
 def test_table_renders_missing_values_as_dashes_not_zeros():
     rows = [
-        compare("sendrecv", 4194304, 1.0e10, BW, dlcomm_buffer='host', osu_buffer='host'),
-        compare("allreduce", 4194304, 1.0e10, None, dlcomm_buffer='host', osu_buffer='host'),
+        compare("sendrecv", 4194304, 1.0e10, BW, aicomm_buffer='host', osu_buffer='host'),
+        compare("allreduce", 4194304, 1.0e10, None, aicomm_buffer='host', osu_buffer='host'),
     ]
     text = format_table(rows)
     assert "0.00x" not in text, "absent data must not render as a zero ratio"
@@ -60,8 +60,8 @@ def test_table_renders_missing_values_as_dashes_not_zeros():
 
 # --- cross-path suppression -------------------------------------------------
 # OSU 7.1 has no SYCL support, so on Aurora its collectives run in host memory
-# while DLcomm runs on XPU device buffers. Dividing one by the other produced
-# ratios up to 78x that read as "DLcomm beats MPI" but actually compare
+# while AIComm runs on XPU device buffers. Dividing one by the other produced
+# ratios up to 78x that read as "AIComm beats MPI" but actually compare
 # GPU-direct against host memcpy.
 
 
@@ -75,7 +75,7 @@ class _FakeOsu:
 
 def test_cross_path_ratio_is_suppressed():
     c = compare("allreduce", 4194304, 1.370e10, _FakeOsu(4.576e8),
-                dlcomm_buffer="device", osu_buffer="host")
+                aicomm_buffer="device", osu_buffer="host")
     assert c.comparable is False
     assert c.ratio is None, "a device-vs-host ratio must not be reported"
     assert "cross_path" in c.format_row()
@@ -84,7 +84,7 @@ def test_cross_path_ratio_is_suppressed():
 
 def test_same_path_ratio_is_reported():
     c = compare("allreduce", 4194304, 1.0e10, _FakeOsu(5.0e9),
-                dlcomm_buffer="host", osu_buffer="host")
+                aicomm_buffer="host", osu_buffer="host")
     assert c.comparable is True
     assert c.ratio == 2.0
     assert "2.00x" in c.format_row()

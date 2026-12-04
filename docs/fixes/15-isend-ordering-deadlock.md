@@ -3,7 +3,7 @@
 **Status:** parity-ordering patch written; passes on torchcomms 0.3.0, unproven on the shipped stack
 
 **Severity:** critical — hung the job; the collective never completed one call
-**File:** `dl_comm/comm/collectives.py`
+**File:** `aicomm/comm/collectives.py`
 **Found by:** Aurora job 8824532, the first run of these collectives on XPUs
 
 ## Symptom
@@ -15,8 +15,8 @@ on 22 of 24 ranks with identical stacks:
 ```
 Timeout (0:05:00)!
   File ".../torch/distributed/distributed_c10d.py", line 2491 in isend
-  File ".../dl_comm/comm/collectives.py", line 409 in _send_recv_async
-  File ".../dl_comm/dl_comm_main.py", line 618 in main
+  File ".../aicomm/comm/collectives.py", line 409 in _send_recv_async
+  File ".../aicomm/aicomm_main.py", line 618 in main
 ```
 
 Line 618 is the **warmup** loop, so the hang occurred on the very first call —

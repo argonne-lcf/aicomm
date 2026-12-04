@@ -13,7 +13,7 @@
 #   NIXL  RDMA READ of a registered buffer, host DRAM and device VRAM
 #
 # Both are point-to-point. Output lands in one directory per run and is read
-# by:  python -m dl_comm.analysis.compare_layers <dir> --ranks 2
+# by:  python -m aicomm.analysis.compare_layers <dir> --ranks 2
 #
 # Platform notes (Tara North, and why these are not optional):
 #   * PBS does not provision a Slingshot VNI the way SLURM's plugin does, so
@@ -99,4 +99,4 @@ done
 
 echo
 echo "results: $RESULTS"
-echo "compare: python -m dl_comm.analysis.compare_layers $RESULTS --ranks 2"
+echo "compare: python -m aicomm.analysis.compare_layers $RESULTS --ranks 2"

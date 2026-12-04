@@ -6,7 +6,7 @@ property, and the error paths are all exercised without a device.
 
 import pytest
 
-from dl_comm.transfer.h2d import TransferResult, format_table
+from aicomm.transfer.h2d import TransferResult, format_table
 
 
 def _res(direction="h2d", nbytes=1 << 30, world=24, times=(0.005,)):
@@ -71,7 +71,7 @@ def test_format_table_shows_both_columns():
 
 
 def test_measure_rejects_bad_input():
-    from dl_comm.transfer import h2d
+    from aicomm.transfer import h2d
 
     class FakeTorch:
         int32 = "int32"
@@ -95,7 +95,7 @@ def test_d2d_is_measured_and_does_not_double_count():
 
 def test_d2d_in_default_directions():
     import inspect
-    from dl_comm.transfer.h2d import measure
+    from aicomm.transfer.h2d import measure
     default = inspect.signature(measure).parameters["directions"].default
     assert "d2d" in default, "goal requires h2d, d2d and d2h"
     assert "h2d" in default and "d2h" in default
@@ -105,7 +105,7 @@ def test_unknown_direction_names_d2d_in_error():
     """The error text must list d2d so a typo points at the real options."""
     import inspect
 
-    from dl_comm.transfer import h2d as mod
+    from aicomm.transfer import h2d as mod
     src = inspect.getsource(mod.measure)
     assert "expected h2d, d2h, d2d, or bidirectional" in src
 
@@ -116,7 +116,7 @@ def test_fill_does_not_use_randperm():
     """
     import inspect
 
-    from dl_comm.transfer import h2d as mod
+    from aicomm.transfer import h2d as mod
     src = inspect.getsource(mod.fill_shuffled)
     # Strip the docstring: it legitimately mentions randperm to explain why
     # the function avoids it.

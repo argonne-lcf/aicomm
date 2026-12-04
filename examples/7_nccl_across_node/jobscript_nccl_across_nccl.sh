@@ -52,7 +52,7 @@ mkdir -p "$RUN_LOG_DIR"
 export RUN_LOG_DIR=${RUN_LOG_DIR}
 
 export TERMINAL_LOG_FILE="$RUN_LOG_DIR/terminal_output.log"
-export DL_COMM_LOG_DIR="$RUN_LOG_DIR"
+export AICOMM_LOG_DIR="$RUN_LOG_DIR"
 
 CONFIG_NAME="7_nccl_across_node"
 
@@ -66,7 +66,7 @@ mpiexec --np ${NRANKS} \
         -ppn ${RANKS_PER_NODE} \
         --depth 16 \
         --cpu-bind depth \
-        python3 -m dl_comm.dl_comm_main --config-path="$SCRIPT_DIR" --config-name="$CONFIG_NAME" 2>&1 | tee "$TERMINAL_LOG_FILE"
+        python3 -m aicomm.aicomm_main --config-path="$SCRIPT_DIR" --config-name="$CONFIG_NAME" 2>&1 | tee "$TERMINAL_LOG_FILE"
 
 EXIT_STATUS=${PIPESTATUS[0]}
 exit $EXIT_STATUS

@@ -126,7 +126,7 @@ durations += [400, 100]  # Multicolor cols: show then off
 
 
 # Save GIF: 4x faster (75ms per frame)
-gif_path_full = "dl_comm_logo.gif"
+gif_path_full = "aicomm_logo.gif"
 frames[0].save(
     gif_path_full,
     save_all=True,

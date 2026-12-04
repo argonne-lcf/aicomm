@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -N dlcomm_transfer_nixl
+#PBS -N aicomm_transfer_nixl
 #PBS -l walltime=00:20:00
 #PBS -j oe
 #PBS -q workq
@@ -25,7 +25,7 @@
 set -euo pipefail
 
 PROJ="${PROJ:-$PWD}"
-REPO="${REPO:-$PROJ/DLcomm_benchmark}"
+REPO="${REPO:-$PROJ/aicomm}"
 PYBIN="${PYBIN:-python3}"
 RESULTS="${RESULTS:-$PROJ/results/nixl_$(date +%Y%m%d_%H%M%S)}"
 mkdir -p "$RESULTS"

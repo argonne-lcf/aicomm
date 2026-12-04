@@ -13,8 +13,8 @@ here as a failure.
 
 import pytest
 
-from dl_comm.analysis.bottleneck import LAYER_LABEL, LAYER_ORDER, analyse
-from dl_comm.analysis.parse_fabric import (
+from aicomm.analysis.bottleneck import LAYER_LABEL, LAYER_ORDER, analyse
+from aicomm.analysis.parse_fabric import (
     parse_fi_info,
     parse_fi_pingpong,
     parse_nixl_transfer,
@@ -185,7 +185,7 @@ def test_fabric_layers_are_in_the_stack():
 
 
 def test_fi_to_nixl_gap_is_attributed():
-    from dl_comm.analysis.bottleneck import LayerMeasurement
+    from aicomm.analysis.bottleneck import LayerMeasurement
 
     def m(layer, bps):
         return LayerMeasurement(layer=layer, collective="read_dram",
@@ -247,7 +247,7 @@ def test_torchcomms_to_nixl_gap_is_not_called_overhead():
     so if both are present the gap must be labelled as such rather than
     attributed to a component the way a real stack gap is.
     """
-    from dl_comm.analysis.bottleneck import LayerMeasurement
+    from aicomm.analysis.bottleneck import LayerMeasurement
 
     def m(layer, bps):
         return LayerMeasurement(layer=layer, collective="allreduce",
@@ -262,7 +262,7 @@ def test_torchcomms_to_nixl_gap_is_not_called_overhead():
 
 def test_host_and_device_fabric_results_are_not_divided():
     """Same guard as the collective layers, one level down."""
-    from dl_comm.analysis.bottleneck import LayerMeasurement
+    from aicomm.analysis.bottleneck import LayerMeasurement
 
     rep = analyse([
         LayerMeasurement(layer="fi", collective="read_dram",

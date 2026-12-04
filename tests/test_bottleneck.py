@@ -7,7 +7,7 @@ to prevent that.
 
 import pytest
 
-from dl_comm.analysis.bottleneck import (
+from aicomm.analysis.bottleneck import (
     LAYER_ORDER,
     BottleneckReport,
     Gap,
@@ -60,7 +60,7 @@ def test_dominant_gap_is_the_largest_real_loss():
 def test_different_buffers_are_never_divided():
     """The bug this module exists to prevent.
 
-    OSU on host memory against DLcomm on device memory produced a 78x
+    OSU on host memory against AIComm on device memory produced a 78x
     "speedup" in an earlier revision. No ratio may be computed here.
     """
     rep = analyse([

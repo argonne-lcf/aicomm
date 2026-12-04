@@ -5,7 +5,7 @@ Two things that previously did not run outside Aurora:
 * **NIXL transfer** (`h2d` / `d2h` / `d2d`) — measures the three directions
   through NIXL's registered-memory path instead of the framework's own
   `copy_`, which is what a disaggregated serving job actually uses.
-* **torchcomms (layer 5) on NVIDIA** — verifies DLcomm's torchcomms backend
+* **torchcomms (layer 5) on NVIDIA** — verifies AIComm's torchcomms backend
   resolves to a transport that exists on the local machine and that a
   collective moves real data.
 
@@ -57,7 +57,7 @@ agent is created; exporting `UCX_*` after that point is silently ignored. The
 variables are restored after the agent is built.
 
 Similarly `run_torchcomms_check.py --transport nccl` overrides the resolved
-transport; by default it asks DLcomm's own `resolve_transport("gpu")`.
+transport; by default it asks AIComm's own `resolve_transport("gpu")`.
 
 ## Reading the output
 
@@ -123,7 +123,7 @@ the teardown.
 
 ## Layer 4 (oneCCL/SYCL) is not runnable here
 
-Not a DLcomm defect and not fixable in this repo: Tara has no SYCL compiler
+Not a AIComm defect and not fixable in this repo: Tara has no SYCL compiler
 (`icpx`, `dpcpp`, `sycl-ls` all absent), no oneCCL headers, and
 `torch.xpu.is_available()` is `False`. Layer 4 needs an Intel GPU machine such
 as Aurora.

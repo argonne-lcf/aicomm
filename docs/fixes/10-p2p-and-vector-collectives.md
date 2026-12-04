@@ -3,8 +3,8 @@
 **Status:** implemented; sendrecv and alltoallv run on hardware
 
 **Type:** feature
-**Files:** `dl_comm/comm/collectives.py`, `dl_comm/analysis/correctness.py`,
-`dl_comm/analysis/bandwidth.py`, `tests/gloo_harness.py`,
+**Files:** `aicomm/comm/collectives.py`, `aicomm/analysis/correctness.py`,
+`aicomm/analysis/bandwidth.py`, `tests/gloo_harness.py`,
 `tests/test_correctness_detects_breakage.py`
 
 ## Gap

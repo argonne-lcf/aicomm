@@ -5,7 +5,7 @@ Both bugs these cover were real and silent:
 
   * `grep -c ... || echo 0` emitted "0\\n0", which printf turned into an
     EXTRA broken CSV row with layer='0'. The sweep still exited 0.
-  * DLCOMM_PROF_SIZES contains commas, so embedding it raw shifted every
+  * AICOMM_PROF_SIZES contains commas, so embedding it raw shifted every
     later field and the status column ended up holding "0".
 
 Neither changed an exit code, so only a structural assertion catches them.

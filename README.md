@@ -16,13 +16,13 @@ The figure below illustrates a simple model of how AIComm can form different com
 Requires Python 3.9-3.13 (hydra-core 1.3.x does not start on Python 3.14).
 
 ```bash
-pip install aicomm            # latest release from PyPI
+pip install aicomm-benchmark            # latest release from PyPI
 # or the current master:
 pip install git+https://github.com/argonne-lcf/aicomm.git
 ```
 
 The example configs live in `examples/` in this repository, so clone it to get them.
-`aicomm --help` works with a packaged one-XPU default configuration. Supply an example config for your system and launch geometry. See [migration instructions](docs/MIGRATING_TO_AICOMM.md); `pip install aicomm` requires publication of the renamed package, independently of this repository rename.
+`aicomm --help` works with a packaged one-XPU default configuration. Supply an example config for your system and launch geometry. See [migration instructions](docs/MIGRATING_TO_AICOMM.md); `pip install aicomm-benchmark` requires publication of the renamed package, independently of this repository rename.
 
 ### ALCF Installation
 
@@ -31,7 +31,7 @@ module load frameworks
 
 export AICOMM_INSTALL_PATH=/path_to/aicomm-install-dir
 
-python -m pip install --target "$AICOMM_INSTALL_PATH" aicomm
+python -m pip install --target "$AICOMM_INSTALL_PATH" aicomm-benchmark
 
 export PYTHONPATH="$AICOMM_INSTALL_PATH${PYTHONPATH:+:$PYTHONPATH}"
 export PATH="$AICOMM_INSTALL_PATH/bin:$PATH"

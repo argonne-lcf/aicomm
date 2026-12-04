@@ -1,10 +1,10 @@
 # Migrating DLcomm to AIComm
 
-AIComm 0.5.0 renames the distribution to `aicomm`, Python namespace to `aicomm`, CLI to `aicomm`, and repository to `argonne-lcf/aicomm`. Benchmark algorithms and dependency constraints are unchanged.
+AIComm 0.5.0 renames the distribution to `aicomm-benchmark`, Python namespace to `aicomm`, CLI to `aicomm`, and repository to `argonne-lcf/aicomm`. Benchmark algorithms and dependency constraints are unchanged.
 
 ```bash
 python -m pip uninstall dlcomm
-python -m pip install aicomm
+python -m pip install aicomm-benchmark
 # Before PyPI publication, install the release wheel instead.
 aicomm --help
 python -m aicomm --help

@@ -31,7 +31,7 @@ import textwrap
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "aicomm", "transfer", "pci_fixed_cuda.cu")
+SRC = os.path.join(HERE, "..", "aicomm_benchmark", "transfer", "pci_fixed_cuda.cu")
 
 # Minimal cuda_runtime.h so the translation unit compiles with a host C++
 # compiler. Every entry point the benchmark touches is present; the ones the

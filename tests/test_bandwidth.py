@@ -5,7 +5,7 @@ See ``docs/fixes/02-bandwidth-group-size.md``.
 
 import pytest
 
-from aicomm.analysis.bandwidth import (
+from aicomm_benchmark.analysis.bandwidth import (
     algorithmic_bandwidth,
     bus_bandwidth,
     busbw_factor,

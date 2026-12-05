@@ -44,7 +44,7 @@ export TORCH_CPP_LOG_LEVEL=ERROR
 # JOB EXECUTION
 # ============================================================================
 srun --ntasks=2048 --export=ALL --cpu-bind=threads \
-  python3 -m aicomm.aicomm_main \
+  python3 -m aicomm_benchmark.aicomm_main \
   --config-path="$SCRIPT_DIR" \
   --config-name=rccl \
   -- \

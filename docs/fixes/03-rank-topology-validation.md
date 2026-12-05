@@ -3,7 +3,7 @@
 **Status:** fixed; unit-tested
 
 **Severity:** high — a misconfigured launch produced a clean, plausible, meaningless result
-**Files:** `aicomm/config/topology.py` (new), `aicomm/config/mpi_utils.py`, `aicomm/config/validation.py`, `aicomm/aicomm_main.py`
+**Files:** `aicomm_benchmark/config/topology.py` (new), `aicomm_benchmark/config/mpi_utils.py`, `aicomm_benchmark/config/validation.py`, `aicomm_benchmark/aicomm_main.py`
 **Tests:** `tests/test_topology_validation.py`
 
 ## The defect
@@ -44,7 +44,7 @@ Two guards existed and neither was active.
 
 ## The fix
 
-`aicomm/config/topology.py` provides `validate_rank_topology()`, which
+`aicomm_benchmark/config/topology.py` provides `validate_rank_topology()`, which
 reproduces the exact group-construction arithmetic, computes the set of ranks
 that will actually be placed, and reports the difference against `mpi_size`.
 

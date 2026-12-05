@@ -120,4 +120,4 @@ it.
 ## Comparing results afterwards
 
 ```
-python -m aicomm.analysis.compare_layers <results-dir>/1node_12rank --ranks 12
+python -m aicomm_benchmark.analysis.compare_layers <results-dir>/1node_12rank --ranks 12

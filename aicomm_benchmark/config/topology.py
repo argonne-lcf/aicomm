@@ -55,7 +55,7 @@ def expected_rank_count(num_compute_nodes, device_ids_per_node,
 def covered_ranks(comm_mode, num_compute_nodes, devices_per_node, mpi_size):
     """Ranks that the group-construction pattern will actually place.
 
-    Mirrors the arithmetic in :func:`aicomm.comm.comm_setup.setup_communication_groups`
+    Mirrors the arithmetic in :func:`aicomm_benchmark.comm.comm_setup.setup_communication_groups`
     so that the discrepancy can be reported precisely rather than inferred.
 
     Note the stride: the shipped code computes

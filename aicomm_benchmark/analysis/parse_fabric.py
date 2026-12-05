@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import re
 
-from aicomm.analysis.bottleneck import LayerMeasurement
+from aicomm_benchmark.analysis.bottleneck import LayerMeasurement
 
 # "[initiator r0 p0 x4820c7s6b1n0] best  0.032s -> 8.39 GB/s"
 _BEST = re.compile(

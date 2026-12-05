@@ -18,8 +18,8 @@ from __future__ import annotations
 
 import re
 
-from aicomm.analysis.bandwidth import busbw_factor, traffic_bytes
-from aicomm.analysis.bottleneck import LayerMeasurement
+from aicomm_benchmark.analysis.bandwidth import busbw_factor, traffic_bytes
+from aicomm_benchmark.analysis.bottleneck import LayerMeasurement
 
 # "LAYER=cpp_ccl BACKEND=xccl OP=allreduce BYTES=1048576 RANKS=12 ..."
 _KV = re.compile(r"(\w+)=([^\s]+)")
@@ -27,7 +27,7 @@ _KV = re.compile(r"(\w+)=([^\s]+)")
 # OSU writes a two-column table after a header block.
 _OSU_ROW = re.compile(r"^\s*(\d+)\s+([\d.]+)\s*$")
 
-# Bus-bandwidth factors come from aicomm.analysis.bandwidth.busbw_factor.
+# Bus-bandwidth factors come from aicomm_benchmark.analysis.bandwidth.busbw_factor.
 # An earlier draft of this module re-declared them locally and silently
 # dropped sendrecv_async (factor 2.0, not 1.0) and alltoallsingle, which would
 # have made C++ and Python numbers disagree for the same operation. There must

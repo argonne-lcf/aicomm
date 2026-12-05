@@ -24,7 +24,7 @@ import types
 
 import pytest
 
-from aicomm.comm import torchcomms_backend as tcb
+from aicomm_benchmark.comm import torchcomms_backend as tcb
 
 
 class _RO:

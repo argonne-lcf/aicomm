@@ -22,7 +22,7 @@ is invisible unless the per-layer exit code is read.
 
 ## Cause
 
-`aicomm/transfer/h2d.py::fill_shuffled` filled each buffer with a shuffled
+`aicomm_benchmark/transfer/h2d.py::fill_shuffled` filled each buffer with a shuffled
 iota, mirroring the reference's `std::shuffle`:
 
 ```python

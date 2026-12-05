@@ -8,8 +8,8 @@ and on refusal to guess.
 
 import pytest
 
-from aicomm.analysis.bandwidth import busbw_factor
-from aicomm.analysis.parse_layers import (
+from aicomm_benchmark.analysis.bandwidth import busbw_factor
+from aicomm_benchmark.analysis.parse_layers import (
     OSU_ALIAS,
     busbw_from_latency,
     group_by_op_size,
@@ -127,7 +127,7 @@ def test_single_rank_yields_none():
 
 def test_factor_matches_the_single_shared_definition():
     """Guards against this module re-declaring the factors and drifting."""
-    import aicomm.analysis.parse_layers as pl
+    import aicomm_benchmark.analysis.parse_layers as pl
 
     assert not hasattr(pl, "BUSBW_FACTOR"), (
         "busbw factors must come from bandwidth.busbw_factor only"
@@ -159,14 +159,14 @@ LAYER=cpp PATTERN=d2d BYTES=12884901888 TIME_NS=99999999 GBPS=128.5
 
 
 def test_transfer_header_skipped_patterns_kept():
-    from aicomm.analysis.parse_layers import parse_transfer
+    from aicomm_benchmark.analysis.parse_layers import parse_transfer
     ms = parse_transfer(TRANSFER_OUT, ranks=12)
     assert len(ms) == 4
     assert {m.collective for m in ms} == {"h2d", "d2h", "bidirectional", "d2d"}
 
 
 def test_transfer_gbps_converted_to_bytes_per_second():
-    from aicomm.analysis.parse_layers import parse_transfer
+    from aicomm_benchmark.analysis.parse_layers import parse_transfer
     ms = parse_transfer(TRANSFER_OUT, ranks=12)
     h2d = next(m for m in ms if m.collective == "h2d")
     assert h2d.busbw_bps == pytest.approx(42.3885e9)
@@ -174,7 +174,7 @@ def test_transfer_gbps_converted_to_bytes_per_second():
 
 def test_d2d_is_a_separate_buffer_class_from_pcie_patterns():
     """d2d never crosses PCIe; bucketing it with h2d would invite a false ratio."""
-    from aicomm.analysis.parse_layers import parse_transfer
+    from aicomm_benchmark.analysis.parse_layers import parse_transfer
     ms = parse_transfer(TRANSFER_OUT, ranks=12)
     by = {m.collective: m.buffer for m in ms}
     assert by["d2d"] == "d2d"
@@ -183,7 +183,7 @@ def test_d2d_is_a_separate_buffer_class_from_pcie_patterns():
 
 
 def test_transfer_line_missing_gbps_raises():
-    from aicomm.analysis.parse_layers import parse_transfer
+    from aicomm_benchmark.analysis.parse_layers import parse_transfer
     with pytest.raises(ValueError, match="missing fields"):
         parse_transfer("LAYER=cpp PATTERN=h2d BYTES=123\n", ranks=12)
 
@@ -194,7 +194,7 @@ def test_transfer_line_missing_gbps_raises():
 # on the machine. These tests fail if the convention silently changes.
 
 def test_traffic_bytes_expands_allgather_by_ranks():
-    from aicomm.analysis.bandwidth import traffic_bytes
+    from aicomm_benchmark.analysis.bandwidth import traffic_bytes
     assert traffic_bytes("allgather", 1 << 20, 12) == (1 << 20) * 12
 
 
@@ -202,7 +202,7 @@ def test_traffic_bytes_does_not_expand_reduce_scatter():
     """The benchmark passes a per-rank OUTPUT count for reduce_scatter, so the
     reported buffer is already the total input volume. Expanding it again gave
     242 GB/s at 12 ranks -- faster than the hardware can move data."""
-    from aicomm.analysis.bandwidth import traffic_bytes
+    from aicomm_benchmark.analysis.bandwidth import traffic_bytes
     assert traffic_bytes("reduce_scatter", 1 << 20, 12) == (1 << 20)
 
 
@@ -213,7 +213,7 @@ def test_no_collective_exceeds_hardware_ceiling():
     reporting hundreds of GB/s from a 4 MiB buffer in ~0.2 ms is a unit bug,
     not a result. This guards the whole conversion path.
     """
-    from aicomm.analysis.bandwidth import bus_bandwidth
+    from aicomm_benchmark.analysis.bandwidth import bus_bandwidth
     CEILING_BPS = 1.5e12  # generous per-node aggregate ceiling
     t = 2.0e-4
     for op in ("allreduce", "allgather", "reduce_scatter", "alltoall",
@@ -223,19 +223,19 @@ def test_no_collective_exceeds_hardware_ceiling():
 
 
 def test_traffic_bytes_leaves_fixed_volume_collectives_alone():
-    from aicomm.analysis.bandwidth import traffic_bytes
+    from aicomm_benchmark.analysis.bandwidth import traffic_bytes
     for op in ("allreduce", "broadcast", "reduce", "sendrecv", "alltoall"):
         assert traffic_bytes(op, 1 << 20, 12) == (1 << 20), op
 
 
 def test_traffic_bytes_single_rank_is_identity():
-    from aicomm.analysis.bandwidth import traffic_bytes
+    from aicomm_benchmark.analysis.bandwidth import traffic_bytes
     assert traffic_bytes("allgather", 4096, 1) == 4096
 
 
 def test_allgather_busbw_is_ranks_times_larger_than_naive():
     """The fix must change allgather by exactly the rank count."""
-    from aicomm.analysis.bandwidth import bus_bandwidth, busbw_factor
+    from aicomm_benchmark.analysis.bandwidth import bus_bandwidth, busbw_factor
     buf, t, n = 1 << 22, 0.0267129, 12
     naive = (buf / t) * busbw_factor("allgather", n)
     fixed = bus_bandwidth(buf, t, n, "allgather")
@@ -244,8 +244,8 @@ def test_allgather_busbw_is_ranks_times_larger_than_naive():
 
 def test_osu_allgather_conversion_uses_total_volume():
     """OSU prints per-rank size; the converter must expand it."""
-    from aicomm.analysis.parse_layers import busbw_from_latency
-    from aicomm.analysis.bandwidth import busbw_factor
+    from aicomm_benchmark.analysis.parse_layers import busbw_from_latency
+    from aicomm_benchmark.analysis.bandwidth import busbw_factor
     size, lat_s, n = 1 << 22, 0.0730529, 12
     got = busbw_from_latency("allgather", size, lat_s, n)
     want = (size * n / lat_s) * busbw_factor("allgather", n)

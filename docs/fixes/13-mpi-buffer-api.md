@@ -3,7 +3,7 @@
 **Status:** fixed; found by job 8824457
 
 **Severity:** critical — the correctness verdict never executed on hardware
-**File:** `aicomm/aicomm_main.py`
+**File:** `aicomm_benchmark/aicomm_main.py`
 **Found by:** Aurora validation job 8824457, located by the fix 12 watchdog
 
 ## Symptom
@@ -24,7 +24,7 @@ The watchdog added in fix 12 printed the stack of every rank:
 ```
 Timeout (0:04:00)!
 Thread 0x0000146b79dc2280 (most recent call first):
-  File ".../aicomm/aicomm_main.py", line 791 in main
+  File ".../aicomm_benchmark/aicomm_main.py", line 791 in main
 ```
 
 Counting the dumps gives the decisive evidence:

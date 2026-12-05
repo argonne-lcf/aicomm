@@ -48,16 +48,16 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _load_backend():
-    """Import torchcomms_backend without triggering aicomm.comm.__init__.
+    """Import torchcomms_backend without triggering aicomm_benchmark.comm.__init__.
 
     Matches the loader in tests/test_torchcomms_transport.py. Importing
-    ``aicomm.comm.torchcomms_backend`` normally would execute the package
+    ``aicomm_benchmark.comm.torchcomms_backend`` normally would execute the package
     __init__, which pulls in omegaconf and the rest of the runtime stack --
     none of which this module needs. Loading the file directly keeps the
     suite runnable on a bare interpreter (Tara's login nodes have only
     cray-python, with no omegaconf).
     """
-    path = ROOT / "aicomm" / "comm" / "torchcomms_backend.py"
+    path = ROOT / "aicomm_benchmark" / "comm" / "torchcomms_backend.py"
     spec = importlib.util.spec_from_file_location("_tcb_resolution", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

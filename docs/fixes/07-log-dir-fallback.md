@@ -3,7 +3,7 @@
 **Status:** fixed; found by job 8824221
 
 **Severity:** medium — the benchmark was unrunnable except via its own jobscripts
-**File:** `aicomm/aicomm_main.py`
+**File:** `aicomm_benchmark/aicomm_main.py`
 **Found by:** Aurora validation job 8824221, not by code review
 
 ## Defect
@@ -19,7 +19,7 @@ other launch path — a plain `mpiexec`, a CI harness, an interactive debug
 session — died with an unhandled `KeyError` before a single collective ran:
 
 ```
-File "aicomm/aicomm_main.py", line 94, in main
+File "aicomm_benchmark/aicomm_main.py", line 94, in main
   log_dir = os.environ["RUN_LOG_DIR"]
 KeyError: 'RUN_LOG_DIR'
 ```

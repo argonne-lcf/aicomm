@@ -22,7 +22,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from aicomm.transfer.nixl_remote import (  # noqa: E402
+from aicomm_benchmark.transfer.nixl_remote import (  # noqa: E402
     RemoteTransferResult,
     expected_payload,
     format_remote_table,

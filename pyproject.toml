@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aicomm-benchmark"
-version = "0.5.0"
+version = "0.5.1"
 description = "Distributed GPU Communication Benchmarking Framework for Deep Learning"
 authors = [
     { name = "Musa Cim", email = "musaoguzhancim@gmail.com" },
@@ -47,13 +47,14 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/argonne-lcf/aicomm"
-Documentation = "https://github.com/argonne-lcf/aicomm"
-Repository = "https://github.com/argonne-lcf/aicomm"
-"Bug Tracker" = "https://github.com/argonne-lcf/aicomm/issues"
+Homepage = "https://github.com/argonne-lcf/aicomm-benchmark"
+Documentation = "https://github.com/argonne-lcf/aicomm-benchmark"
+Repository = "https://github.com/argonne-lcf/aicomm-benchmark"
+"Bug Tracker" = "https://github.com/argonne-lcf/aicomm-benchmark/issues"
 
 [project.scripts]
-aicomm = "aicomm.aicomm_main:main"
+aicomm-benchmark = "aicomm_benchmark.aicomm_main:main"
+aicomm = "aicomm_benchmark.aicomm_main:main"
 dlcomm = "dl_comm:main"
 
 [project.optional-dependencies]
@@ -70,7 +71,7 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["aicomm*", "dl_comm*"]
+include = ["aicomm_benchmark*", "aicomm*", "dl_comm*"]
 
 [tool.setuptools.package-data]
-"aicomm" = ["config/*.yaml", "config/*.json"]
+"aicomm_benchmark" = ["config/*.yaml", "config/*.json"]

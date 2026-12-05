@@ -3,7 +3,7 @@
 **Status:** fixed; found by job 8824276
 
 **Severity:** high — a hang consumes the full walltime and reports nothing
-**File:** `aicomm/aicomm_main.py`
+**File:** `aicomm_benchmark/aicomm_main.py`
 **Found by:** Aurora validation job 8824276
 
 ## Symptom

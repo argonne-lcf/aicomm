@@ -16,8 +16,8 @@
 # device buffers cannot exceed the device's own copy bandwidth, so these
 # figures bound the rest.
 #
-# Source: aicomm/transfer/pci_fixed.cpp. Records are emitted as LAYER=cpp
-# lines and parsed by aicomm.analysis.parse_layers.
+# Source: aicomm_benchmark/transfer/pci_fixed.cpp. Records are emitted as LAYER=cpp
+# lines and parsed by aicomm_benchmark.analysis.parse_layers.
 # ============================================================================
 
 module load frameworks
@@ -48,7 +48,7 @@ LOG="$RUN_LOG_DIR/terminal_output.log"
 # references to MPI_Barrier (job 8824800).
 # ----------------------------------------------------------------------------
 BIN="$RUN_LOG_DIR/pci_fixed"
-mpicxx -cxx=icpx -fsycl -std=c++17 -O2 aicomm/transfer/pci_fixed.cpp \
+mpicxx -cxx=icpx -fsycl -std=c++17 -O2 aicomm_benchmark/transfer/pci_fixed.cpp \
     -o "$BIN" 2>&1 | grep -v "^/usr/bin/ld: warning" | tee -a "$LOG"
 echo "BUILD_EXIT=${PIPESTATUS[0]}" | tee -a "$LOG"
 

@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     torch.cuda.set_device(dev_idx)
     device = torch.device("cuda", dev_idx)
 
-    from aicomm.comm import torchcomms_backend as tcb
+    from aicomm_benchmark.comm import torchcomms_backend as tcb
     transport = args.transport or tcb.resolve_transport("gpu")
 
     print(f"TORCHCOMMS_MAP {socket.gethostname()} rank {rank} "

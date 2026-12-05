@@ -5,7 +5,7 @@ every GPU to xccl, and nothing in the config could override it, so
 ccl_backend: torchcomms was unreachable on NVIDIA and AMD hardware.
 
 These tests import the backend module directly by path rather than through
-``aicomm.comm``, whose package __init__ pulls in mpi4py. Transport selection
+``aicomm_benchmark.comm``, whose package __init__ pulls in mpi4py. Transport selection
 is pure logic with no MPI involvement, so it stays runnable in CPU CI.
 """
 
@@ -17,12 +17,12 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-SPEC = json.loads((ROOT / "aicomm" / "config" / "config_spec.json").read_text())
+SPEC = json.loads((ROOT / "aicomm_benchmark" / "config" / "config_spec.json").read_text())
 
 
 def _load_backend():
-    """Import torchcomms_backend without triggering aicomm.comm.__init__."""
-    path = ROOT / "aicomm" / "comm" / "torchcomms_backend.py"
+    """Import torchcomms_backend without triggering aicomm_benchmark.comm.__init__."""
+    path = ROOT / "aicomm_benchmark" / "comm" / "torchcomms_backend.py"
     spec = importlib.util.spec_from_file_location("_tcb_under_test", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

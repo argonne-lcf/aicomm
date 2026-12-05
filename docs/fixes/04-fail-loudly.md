@@ -3,7 +3,7 @@
 **Status:** fixed; verified on hardware (job 8824490 run C exits non-zero)
 
 **Severity:** high — a silent corruption at 8192 nodes was a log line nobody greps
-**Files:** `aicomm/verify/failures.py` (new), `aicomm/analysis/results.py` (new), `aicomm/analysis/correctness.py`, `aicomm/aicomm_main.py`
+**Files:** `aicomm_benchmark/verify/failures.py` (new), `aicomm_benchmark/analysis/results.py` (new), `aicomm_benchmark/analysis/correctness.py`, `aicomm_benchmark/aicomm_main.py`
 **Tests:** `tests/test_failures_and_results.py`
 
 ## The defect
@@ -22,7 +22,7 @@ with the numbers.
 
 ## The fix
 
-**Failure accounting.** `aicomm/verify/failures.py` maintains a process-local
+**Failure accounting.** `aicomm_benchmark/verify/failures.py` maintains a process-local
 tally of checks, failures, and skips. Every checker in `correctness.py` records
 its outcome there instead of only printing.
 
@@ -35,7 +35,7 @@ failure count across all ranks with `MPI.SUM` and exits non-zero if it is
 positive. The reduction matters: a failure on one rank of 98304 must fail the
 job, and only rank 0 writes the result files.
 
-**Structured results.** `aicomm/analysis/results.py` writes `results.json` and
+**Structured results.** `aicomm_benchmark/analysis/results.py` writes `results.json` and
 `results.csv` alongside the log:
 
 - the pass/fail verdict and failure count;

@@ -5,6 +5,7 @@ on:
     paths:
       - 'pyproject.toml'
       - 'MANIFEST.in'
+      - 'aicomm_benchmark/**'
       - 'aicomm/**'
       - 'dl_comm/**'
       - 'tools/test_distribution.py'

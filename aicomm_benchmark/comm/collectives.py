@@ -202,7 +202,7 @@ def _scatter(tensor, op=None, group=None, dist=None,log=None,framework="pytorch"
             # Each destination must receive a DISTINCT buffer, otherwise a
             # scatter that delivered the wrong slice (or delivered nothing)
             # cannot be detected. See docs/fixes/01-rank-dependent-verification.md
-            from aicomm.verify import scatter_source, choose_moduli
+            from aicomm_benchmark.verify import scatter_source, choose_moduli
             rank_mod, pos_mod = choose_moduli(tensor.dtype, world_size, None)
             scatter_list = [
                 scatter_source(torch, tensor.numel(), tensor.dtype, i,

@@ -62,7 +62,7 @@ export COORDINATOR_PORT=1234
 # JOB EXECUTION
 # ============================================================================
 srun --ntasks=16 --gpus-per-task=1 --cpus-per-task=1 --export=ALL \
-  python3 -m aicomm.aicomm_main \
+  python3 -m aicomm_benchmark.aicomm_main \
   --config-path="$SCRIPT_DIR" \
   --config-name=9_rccl_jax \
   -- \

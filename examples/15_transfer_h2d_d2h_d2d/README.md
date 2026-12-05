@@ -7,7 +7,7 @@ One Aurora node, 12 XPU ranks, one rank per tile.
 
 | File | Purpose |
 |---|---|
-| `jobscript_transfer.sh` | builds and runs `aicomm/transfer/pci_fixed.cpp` |
+| `jobscript_transfer.sh` | builds and runs `aicomm_benchmark/transfer/pci_fixed.cpp` |
 
 ## Running
 
@@ -25,7 +25,7 @@ than the device can copy it, so these figures bound the collective results and
 make an implausible collective number visible.
 
 There is no YAML configuration. The binary is built and launched directly
-rather than through `aicomm.aicomm_main`, and its sizes and iteration counts
+rather than through `aicomm_benchmark.aicomm_main`, and its sizes and iteration counts
 are compiled in.
 
 ## Build note

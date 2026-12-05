@@ -40,5 +40,5 @@ regressed to being decorative.
 ## Dependencies
 
 `torch` (CPU build is sufficient) and `pytest`. `mpi4py` with a working MPI
-runtime is required because `aicomm.timer` imports it at module scope. On a
+runtime is required because `aicomm_benchmark.timer` imports it at module scope. On a
 machine without a system MPI, `pip install mpi4py openmpi` provides both.

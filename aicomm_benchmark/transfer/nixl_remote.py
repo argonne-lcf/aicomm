@@ -328,7 +328,7 @@ def measure_remote_nixl(
             "with `pip install nixl` or drop 'nixl_remote' from the layer list"
         ) from exc
 
-    from aicomm.transfer.nixl_transfer import NixlUnavailable, resolve_backend
+    from aicomm_benchmark.transfer.nixl_transfer import NixlUnavailable, resolve_backend
 
     try:
         resolved = resolve_backend(backend, preference=backend_preference)

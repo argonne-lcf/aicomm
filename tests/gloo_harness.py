@@ -32,8 +32,8 @@ def _worker(rank, world_size, port, collective, op_name, num_elems, mode,
         os.environ["MASTER_PORT"] = str(port)
         dist.init_process_group("gloo", rank=rank, world_size=world_size)
 
-        from aicomm.verify import build_payload, failures, scatter_source, choose_moduli
-        from aicomm.analysis.correctness import check_collective_correctness
+        from aicomm_benchmark.verify import build_payload, failures, scatter_source, choose_moduli
+        from aicomm_benchmark.analysis.correctness import check_collective_correctness
 
         failures.reset()
 
@@ -90,7 +90,7 @@ def _shape_only_result(collective, x, world_size, rank=0):
         # Correct shape for the uneven exchange, but filled with this rank's
         # own data. Returning None here would make the checker record a skip
         # rather than a failure, which would let a dead collective look clean.
-        from aicomm.comm.collectives import _uneven_splits
+        from aicomm_benchmark.comm.collectives import _uneven_splits
         splits = _uneven_splits(x.numel(), world_size, rank)
         my_share = splits[rank]
         return x[: my_share * world_size].clone()
@@ -103,7 +103,7 @@ def _shape_only_result(collective, x, world_size, rank=0):
 
 def _run(collective, x, op, world_size):
     """Execute the real collective via the shipped implementations."""
-    from aicomm.comm.collectives import COLLECTIVES, init_framework_constants
+    from aicomm_benchmark.comm.collectives import COLLECTIVES, init_framework_constants
 
     init_framework_constants("pytorch")
     fn = COLLECTIVES[collective]

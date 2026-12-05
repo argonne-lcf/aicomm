@@ -5,7 +5,7 @@ collective showing every layer side by side, followed by the derived gaps.
 
 Usage:
 
-    python -m aicomm.analysis.compare_layers RESULTS_DIR
+    python -m aicomm_benchmark.analysis.compare_layers RESULTS_DIR
 
 RESULTS_DIR is a directory written by one of the PBS run scripts. Files are
 matched by name:
@@ -25,12 +25,12 @@ import argparse
 import pathlib
 import sys
 
-from aicomm.analysis.bottleneck import analyse, format_report
-from aicomm.analysis.parse_fabric import (
+from aicomm_benchmark.analysis.bottleneck import analyse, format_report
+from aicomm_benchmark.analysis.parse_fabric import (
     parse_fi_pingpong,
     parse_nixl_transfer,
 )
-from aicomm.analysis.parse_layers import (
+from aicomm_benchmark.analysis.parse_layers import (
     group_by_op_size,
     parse_kv_lines,
     parse_osu,

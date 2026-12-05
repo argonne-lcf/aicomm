@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from aicomm.osu.runner import OsuResult, equivalent_for
+from aicomm_benchmark.osu.runner import OsuResult, equivalent_for
 
 
 @dataclass

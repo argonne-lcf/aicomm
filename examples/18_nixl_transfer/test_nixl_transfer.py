@@ -18,7 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from aicomm.transfer.nixl_transfer import (  # noqa: E402
+from aicomm_benchmark.transfer.nixl_transfer import (  # noqa: E402
     NixlTransferResult,
     format_nixl_table,
 )

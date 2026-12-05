@@ -3,7 +3,7 @@
 **Status:** fixed; not recurred since, but unproven
 
 **Severity:** high — a signal death can mask a correctness failure
-**File:** `aicomm/aicomm_main.py`
+**File:** `aicomm_benchmark/aicomm_main.py`
 **Found by:** Aurora validation job 8824234
 
 ## Defect

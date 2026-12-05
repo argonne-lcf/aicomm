@@ -18,8 +18,8 @@ import pytest
 
 import torch
 
-from aicomm.analysis import correctness as C
-from aicomm.comm import torchcomms_backend as tcb
+from aicomm_benchmark.analysis import correctness as C
+from aicomm_benchmark.comm import torchcomms_backend as tcb
 
 
 class _FakeComm:
@@ -116,7 +116,7 @@ def test_verdict_reduction_uses_the_adapters_reduceop(context, tc_group):
 
 def test_adapter_exposes_reduceop_for_op_name_lookup():
     """_op_to_name reads dist.ReduceOp.SUM; job 8826084 died here."""
-    from aicomm.comm.torchcomms_backend import TorchCommsDist
+    from aicomm_benchmark.comm.torchcomms_backend import TorchCommsDist
 
     assert hasattr(TorchCommsDist, "ReduceOp"), (
         "correctness._op_to_name reads dist.ReduceOp off the facade"

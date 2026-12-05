@@ -2,8 +2,8 @@
 
 **Status:** complete; proven on Aurora with torchcomms 0.3.0 (12/12 ops)
 
-**Files:** `aicomm/comm/torchcomms_backend.py` (new), `aicomm/aicomm_main.py`,
-`aicomm/config/config_spec.json`, `tests/test_torchcomms_backend.py` (new)
+**Files:** `aicomm_benchmark/comm/torchcomms_backend.py` (new), `aicomm_benchmark/aicomm_main.py`,
+`aicomm_benchmark/config/config_spec.json`, `tests/test_torchcomms_backend.py` (new)
 
 ## What torchcomms is
 

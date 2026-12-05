@@ -20,7 +20,7 @@ divided against an allreduce number.
 
 ```
 qsub jobscript_fabric_layers.sh
-python -m aicomm.analysis.compare_layers <results-dir> --ranks 2
+python -m aicomm_benchmark.analysis.compare_layers <results-dir> --ranks 2
 ```
 
 ## Why bandwidth alone is not the result

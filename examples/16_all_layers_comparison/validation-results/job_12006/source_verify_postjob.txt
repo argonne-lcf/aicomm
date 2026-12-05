@@ -1,0 +1,19 @@
+MANIFEST.tsv: OK
+example/README.md: OK
+example/VALIDATION.md: OK
+example/collective_worker.py: OK
+example/config.yaml: OK
+example/fi_worker.py: OK
+example/native/ccl_bench.cpp: OK
+example/native/ccl_correctness.hpp: OK
+example/native/pci_fixed_cuda.cu: OK
+example/nixl_env.sh: OK
+example/nixl_worker.py: OK
+example/osu_env.sh: OK
+example/run.pbs: OK
+example/standalone.py: OK
+example/test_acceptance.py: OK
+example/test_example.py: OK
+example/test_fi_retry.py: OK
+example/test_tables.py: OK
+rc=0

@@ -1,0 +1,10 @@
+FI control warm_port=47769 timed_port=40501 rank=0
+FI control warm_port=47769 timed_port=40501 rank=1
+FI warmup=5 completed with data integrity requested
+FI warmup=5 completed with data integrity requested
+FI memory=host rank=0 host=x4819c4s1b0n0 provider=cxi validation=requested
+FI memory=host rank=1 host=x4819c4s1b1n0 provider=cxi validation=requested
+bytes   #sent   #ack     total       time     MB/sec    usec/xfer   Mxfers/sec
+2m      20      =20      80m         0.12s    718.94    2917.00       0.00
+bytes   #sent   #ack     total       time     MB/sec    usec/xfer   Mxfers/sec
+2m      20      =20      80m         0.12s    710.22    2952.80       0.00

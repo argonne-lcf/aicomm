@@ -2,6 +2,9 @@
 import os
 import subprocess
 import sys
+from pathlib import Path
+
+import pytest
 
 def test_legacy_modules_identical():
     import aicomm_benchmark.analysis.bandwidth as new
@@ -45,37 +48,43 @@ def test_legacy_import_before_hydra():
     p = subprocess.run([sys.executable, '-c', script], capture_output=True, text=True)
     assert p.returncode == 0, p.stderr
 
-def test_launcher_paths_and_spooled_root(tmp_path):
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1]
-    script = (root/'tools/run_all_scales.sh').read_text()
-    assert 'cd aicomm' not in script
-    assert '../probe_tc03.py' not in script
-    assert '$REPO_ROOT/tools/probe_tc03.py' in script
-    for relative in ['tools/probe_tc03.py', 'aicomm_benchmark/ccl/ccl_bench.cpp', 'aicomm_benchmark/transfer/pci_fixed.cpp']:
-        assert (root/relative).is_file()
-    prefix = script[script.index('REPO_ROOT='):script.index('RUN=')]
-    env = dict(os.environ, PBS_O_WORKDIR=str(root))
-    env.pop('AICOMM_REPO_ROOT', None)
-    result = subprocess.run(['bash', '-c', prefix + '\npwd'], env=env, cwd=tmp_path, capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == str(root)
-    env['PBS_O_WORKDIR'] = str(tmp_path)
-    result = subprocess.run(['bash', '-c', prefix], env=env, cwd=tmp_path, capture_output=True)
-    assert result.returncode != 0
+def test_standalone_sources_and_plan_paths_are_example_local(tmp_path):
+    from _example16_support import EXAMPLE, load_module
+    driver = load_module()
+    for relative in ["collective_worker.py", "fi_worker.py", "nixl_worker.py",
+                     "native/ccl_bench.cpp", "native/ccl_correctness.hpp", "native/pci_fixed_cuda.cu"]:
+        assert (EXAMPLE / relative).is_file()
+    cases = driver.plan(driver.validate(driver.load_config(EXAMPLE / "config.yaml")), ["b", "a"], tmp_path)
+    assert cases
+    for case in cases:
+        for argument in case["command"]:
+            if argument.endswith((".py", ".sh")):
+                assert EXAMPLE in Path(argument).parents
+                assert Path(argument).is_file()
 
-def test_example16_wrapper_exports_root(tmp_path):
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1]
-    example = tmp_path/'examples/16_all_layers_comparison'
-    example.mkdir(parents=True)
-    tools = tmp_path/'tools'
-    tools.mkdir()
-    wrapper = example/'jobscript_all_layers.sh'
-    wrapper.write_text((root/'examples/16_all_layers_comparison/jobscript_all_layers.sh').read_text())
-    (tools/'run_all_scales.sh').write_text('test "$AICOMM_REPO_ROOT" = "' + str(tmp_path) + '"\n')
-    for mode in ['PBS_BATCH', 'PBS_INTERACTIVE']:
-        env = dict(os.environ, PBS_O_WORKDIR=str(example), PBS_ENVIRONMENT=mode)
-        env.pop('AICOMM_REPO_ROOT', None)
-        result = subprocess.run(['bash', str(wrapper)], cwd=example, env=env, capture_output=True)
-        assert result.returncode == 0, result.stderr
+
+@pytest.mark.parametrize("mode", ["PBS_BATCH", "PBS_INTERACTIVE"])
+@pytest.mark.parametrize("explicit_example", [False, True])
+def test_spooled_launcher_resolves_example_and_explicit_python(tmp_path, mode, explicit_example):
+    from _example16_support import EXAMPLE
+    spool = tmp_path / "spool"; spool.mkdir()
+    launcher = spool / "spooled-job.sh"
+    launcher.write_text((EXAMPLE / "run.pbs").read_text())
+    fake_python = tmp_path / "selected-python"
+    # Only external module loading and execution are replaced; source the real launcher.
+    fake_python.write_text("#!/bin/bash\nprintf '%s\\n' \"$@\" > \"$TARA_CAPTURE\"\n")
+    fake_python.chmod(0o755)
+    capture = tmp_path / "argv.txt"
+    out = tmp_path / "out"
+    env = dict(os.environ, PBS_O_WORKDIR=str(EXAMPLE), PBS_ENVIRONMENT=mode,
+               PBS_JOBID="test", TARA_PYTHON=str(fake_python), TARA_OUT=str(out), TARA_CAPTURE=str(capture))
+    env.pop("TARA_EXAMPLE", None); env.pop("TARA_CONFIG", None)
+    if explicit_example:
+        env["TARA_EXAMPLE"] = str(EXAMPLE)
+        env["PBS_O_WORKDIR"] = str(spool)
+    result = subprocess.run(["bash", "-c", 'module() { return 0; }; source "$1"', "bash", str(launcher)],
+                            cwd=spool, env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert capture.read_text().splitlines() == [str(EXAMPLE / "standalone.py"), "--config", str(EXAMPLE / "config.yaml"), "--out", str(out)]
+    assert (out / "modules.txt").is_file()
+    assert (out / "console.log").is_file()

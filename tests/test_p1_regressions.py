@@ -26,7 +26,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SWEEP = ROOT / "examples/21_cuda_layer_sweeps/sweep_layers_cuda.sh"
 PROFILE = ROOT / "examples/21_cuda_layer_sweeps/layer_profile.py"
-RUNALL = ROOT / "tools/run_all_scales.sh"
 PATCHER = ROOT / "tools/nixl_cxi_build/patch_nixl_cray.py"
 
 
@@ -45,20 +44,6 @@ def _load_build_report():
     return mod
 
 
-def _extract_embedded_python(sh_path, marker):
-    """Pull an embedded python heredoc out of a shell script.
-
-    The validator in run_all_scales.sh only exists inside a heredoc, so the
-    only way to test it as shipped is to extract and execute it.
-    """
-    text = Path(sh_path).read_text()
-    i = text.index(marker)
-    start = text.rindex("<<", 0, i)
-    start = text.index("\n", start) + 1
-    end = text.index("\nPYEOF", i)
-    return textwrap.dedent(text[start:end])
-
-
 # ---------------------------------------------------------------- P1-1/P1-2
 class TestPerIterationAndFiniteValidation:
     """NaN must not certify, and an early corrupt iteration must not be
@@ -74,37 +59,37 @@ class TestPerIterationAndFiniteValidation:
         nan = float("nan")
         assert not (abs(nan - 1.0) > 1e-3)
 
-    def test_every_collective_branch_checks_finiteness(self):
-        """All five ops, not just allreduce, must test isfinite.
+    @pytest.mark.parametrize("op", ["allreduce", "allgather", "alltoall", "broadcast", "reduce", "reduce_scatter", "sendrecv"])
+    @pytest.mark.parametrize("corruption", [float("nan"), float("inf"), -float("inf"), -999.0])
+    def test_every_collective_rejects_corrupt_first_warmup(self, monkeypatch, tmp_path, op, corruption):
+        from _example16_support import run_collective_worker
+        rc, calls, _ = run_collective_worker(monkeypatch, tmp_path, op, corruption)
+        report = json.loads((tmp_path / "measurements.json").read_text())
+        assert rc == 1
+        assert report["failures"] == 2
+        assert len(calls) == 6
+        assert all(row["failures"] == 1 and row["verified_iters"] == 3 for row in report["rows"])
 
-        Finding P1-1: only the allreduce branch called isfinite, so
-        allgather/alltoall/broadcast/reduce certified NaN payloads.
-        """
-        src = _extract_embedded_python(RUNALL, "def _check")
-        body = src[src.index("def _check"):]
-        body = body[:body.index("\n        op_bad = 0")]
-        for op in ("allreduce", "allgather", "alltoall", "broadcast",
-                   "reduce"):
-            seg = body[body.index(f'"{op}"'):]
-            nxt = [seg.index(f'"{o}"') for o in
-                   ("allreduce", "allgather", "alltoall", "broadcast",
-                    "reduce") if f'"{o}"' in seg[1:]]
-            seg = seg[:min(nxt)] if nxt else seg
-            assert "isfinite" in seg, (
-                f"{op} branch has no finiteness check; a NaN payload in "
-                f"{op} would be certified VERIFIED=1")
+    @pytest.mark.parametrize("op", ["allreduce", "allgather", "alltoall", "broadcast", "reduce", "reduce_scatter", "sendrecv"])
+    @pytest.mark.parametrize("iteration", [1, 2])
+    def test_timed_iteration_corruption_cannot_be_overwritten(self, monkeypatch, tmp_path, op, iteration):
+        from _example16_support import run_collective_worker
+        rc, _, _ = run_collective_worker(monkeypatch, tmp_path, op, float("nan"), iteration)
+        report = json.loads((tmp_path / "measurements.json").read_text())
+        assert rc == 1
+        assert all(row["failures"] == 1 for row in report["rows"])
 
-    def test_validation_runs_inside_the_iteration_loop(self):
-        """Finding P1-2: validating only the final output hid a fault in an
-        earlier timed iteration."""
-        src = _extract_embedded_python(RUNALL, "def _check")
-        loop = src.index("for i in range(WARMUP + ITERS)")
-        call = src.index("op_bad += _check(op, i)")
-        assert call > loop, "validation must happen per iteration"
-        # and there must be no second, post-loop recomputation that would
-        # double count or re-establish the old behaviour
-        assert src.count("op_bad += _check") == 1
-        assert src.count("tot = float(world") == 1
+    @pytest.mark.parametrize("op", ["allreduce", "allgather", "alltoall", "broadcast", "reduce", "reduce_scatter", "sendrecv"])
+    def test_clean_whole_output_is_checked_every_iteration(self, monkeypatch, tmp_path, op):
+        from _example16_support import run_collective_worker
+        rc, calls, waits = run_collective_worker(monkeypatch, tmp_path, op)
+        report = json.loads((tmp_path / "measurements.json").read_text())
+        assert rc == 0
+        assert report["failures"] == 0
+        assert [iteration for _, iteration, _ in calls] == [0, 1, 2, 0, 1, 2]
+        assert len(waits) == 3
+        elements = 16 if op == "allgather" else 4 if op == "reduce_scatter" else 8
+        assert all(row["checks"] == elements * 3 and row["verified_iters"] == 3 for row in report["rows"])
 
 
 # -------------------------------------------------------------------- P1-3

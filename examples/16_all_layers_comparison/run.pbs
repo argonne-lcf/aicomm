@@ -1,0 +1,19 @@
+#!/bin/bash -l
+#PBS -N tara_all_layers
+#PBS -A tara_deployment
+#PBS -q workq
+#PBS -l select=2:ngpus=4
+#PBS -l walltime=01:00:00
+#PBS -j oe
+set -eo pipefail
+ulimit -c 0
+# Submit from this folder, or pass TARA_EXAMPLE=/absolute/path.
+D=${TARA_EXAMPLE:-${PBS_O_WORKDIR:?}}
+module load PrgEnv-gnu gcc-native/14 cray-mpich cuda/13.0
+set -u
+PY=${TARA_PYTHON:-/home/kaushikvelusamy/node_health_20261026/venv_tc/bin/python}
+OUT=${TARA_OUT:-$D/results/${PBS_JOBID:?}}
+mkdir -p "$OUT"
+module -t list > "$OUT/modules.txt" 2>&1
+exec > "$OUT/console.log" 2>&1
+exec "$PY" "$D/standalone.py" --config "${TARA_CONFIG:-$D/config.yaml}" --out "$OUT"

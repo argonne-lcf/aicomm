@@ -1,8 +1,8 @@
 """Tests for torchcomms stack selection in the job scripts.
 
 The torchcomms layer is only meaningful when the intended build is the one that
-actually gets imported. Selection happens in shell, before Python starts, so it
-is tested by running the selector block directly.
+actually gets imported. Example17 selection happens in shell and retains its selector coverage.
+Standalone example16 instead uses explicit config Python and an isolated import path.
 
 `AICOMM_TC_STACK` takes two values:
 
@@ -21,7 +21,7 @@ import pytest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JOBSCRIPT = os.path.join(REPO, "examples", "17_torchcomms", "jobscript_torchcomms.sh")
-RUNNER = os.path.join(REPO, "tools", "run_all_scales.sh")
+RUNNER = os.path.join(REPO, "examples", "16_all_layers_comparison", "standalone.py")
 
 LOCAL_STACK = "/lus/flare/projects/datascience/kaushik/stacks/torchcomms_0.3.0"
 
@@ -129,3 +129,23 @@ def test_no_deprecated_alias_remains():
         assert forbidden not in text, (
             f"{os.path.basename(path)} still names the original build's owner"
         )
+
+
+def test_standalone_uses_explicit_python_and_isolates_import_path(monkeypatch, tmp_path):
+    from _example16_support import EXAMPLE, load_module
+    monkeypatch.setenv("TARA_PYTHON", "/project/selected-venv/bin/python")
+    monkeypatch.setenv("TARA_MPI4PY", "/project/mpi4py-only")
+    monkeypatch.setenv("PYTHONPATH", "/other-user/torchcomms:/other-user/pytorch")
+    monkeypatch.setenv("AICOMM_TC_STACK", "local")  # obsolete selector cannot change this stack
+    driver = load_module()
+    config = driver.validate(driver.load_config(EXAMPLE / "config.yaml"))
+    cases = driver.plan(config, ["b", "a"], tmp_path)
+    selected = [case for case in cases if case["layer"] in ("torch_dist", "torchcomms")]
+    assert len(selected) == 4
+    for case in selected:
+        assert case["command"][7] == "/project/selected-venv/bin/python"
+        assert case["command"][8] == str(EXAMPLE / "collective_worker.py")
+        env = driver.environment(config, case)
+        assert env["PYTHONNOUSERSITE"] == "1"
+        assert env["PYTHONPATH"] == "/project/mpi4py-only"
+        assert "/other-user" not in env["PYTHONPATH"]

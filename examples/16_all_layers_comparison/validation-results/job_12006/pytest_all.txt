@@ -1,0 +1,38 @@
+pytest via /home/kaushikvelusamy/Dynamo_Slingshot_tara/venv/bin/python PYTHONPATH=/home/kaushikvelusamy/tara_all_layers_v4_20261205/pydeps -p no:cacheprovider
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.1.1, pluggy-1.6.0 -- /home/kaushikvelusamy/Dynamo_Slingshot_tara/venv/bin/python
+rootdir: /home/kaushikvelusamy/tara_all_layers_v4_20261205/example
+plugins: ai-dynamo-0.9.1, anyio-4.15.1
+collecting ... collected 28 items
+
+test_acceptance.py::Acceptance::test_refuses_stale_output_before_build_or_launch PASSED [  3%]
+test_example.py::ConfigTests::test_all_seven_layers_and_two_scales PASSED [  7%]
+test_example.py::ExecutionTests::test_config_rejects_bad_values_and_node_order PASSED [ 10%]
+test_example.py::ExecutionTests::test_corruption_dominates_measurement PASSED [ 14%]
+test_example.py::ExecutionTests::test_native_metrics_and_checks PASSED   [ 17%]
+test_example.py::ExecutionTests::test_no_data_is_failure PASSED          [ 21%]
+test_example.py::ExecutionTests::test_subprocess_timeout_missing_and_failure PASSED [ 25%]
+test_example.py::WorkerTests::test_collective_expected_values PASSED     [ 28%]
+test_example.py::WorkerTests::test_fi_rank_and_memory_arguments PASSED   [ 32%]
+test_example.py::WorkerTests::test_native_sources_preserve_full_verification PASSED [ 35%]
+test_example.py::DriverTests::test_dry_run_deterministic_case_count_no_success_claim PASSED [ 39%]
+test_example.py::DriverTests::test_fi_measurements_parse_units PASSED    [ 42%]
+test_example.py::TaraRegressionTests::test_actual_fi_eight_column_MBsec PASSED [ 46%]
+test_example.py::TaraRegressionTests::test_cuda_expected_count_and_local_nccl PASSED [ 50%]
+test_example.py::TaraRegressionTests::test_fi_validation_and_torchcomms_batch PASSED [ 53%]
+test_example.py::TaraRegressionTests::test_stale_directory_and_csv PASSED [ 57%]
+test_fi_retry.py::test_fi_integrity_without_per_byte_debug PASSED        [ 60%]
+test_fi_retry.py::test_no_cuda_help_probed_once_before_device_mpiexec PASSED [ 64%]
+test_fi_retry.py::test_rank_workers_do_not_repeat_help_probe PASSED      [ 67%]
+test_fi_retry.py::test_probe_errors_preserved_as_failures PASSED         [ 71%]
+test_fi_retry.py::test_advertised_device_option_preserves_real_launcher_failures PASSED [ 75%]
+test_fi_retry.py::test_invalid_help_cannot_be_unsupported PASSED         [ 78%]
+test_fi_retry.py::test_seven_column_fi_verification_describes_integrity_flag PASSED [ 82%]
+test_fi_retry.py::test_fi_corruption_is_never_passed PASSED              [ 85%]
+test_fi_retry.py::test_retry_config_keeps_real_warmup_and_iterations PASSED [ 89%]
+test_fi_retry.py::test_fi_uses_distinct_dynamic_control_ports PASSED     [ 92%]
+test_fi_retry.py::test_dynamic_ports_are_received_by_client_rank PASSED  [ 96%]
+test_tables.py::Tables::test_actual_metrics_and_status_are_separate PASSED [100%]
+
+============================== 28 passed in 1.40s ==============================
+pytest_rc=0

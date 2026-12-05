@@ -1,0 +1,6 @@
+Raw FI host cross-node rows in results_summary.csv (verification=fi_pingpong_-c_data_integrity)
+were measured with fabtests -c data-integrity enabled. -c makes fi_pingpong fill and verify every
+payload byte on the CPU inside the timed loop, so MB/sec (~0.70-0.72 GB/s) reflects integrity-checked
+pingpong work, NOT Slingshot link bandwidth. Do not compare with unvalidated (no -c) runs.
+Note: the 'bytes' column is empty for fi rows; size is encoded in 'cell' (host_<bytes>) and in 'raw'.
+Results files are unmodified harness output from job 12006; this note is an archive annotation only.

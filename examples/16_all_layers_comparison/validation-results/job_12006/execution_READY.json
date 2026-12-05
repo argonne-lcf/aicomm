@@ -1,0 +1,10 @@
+{
+  "source_commit": "3dcc8bebe793f920860985e611f142d5615422d9",
+  "bundle_sha256": "de12b8e470db77208d6a7ca2505f5d4b04b709124a6a4630506149130a3dd99b",
+  "sha256sums_sha256": "921c5063ded0854b30c1bfafc383d191a9239d9da86608a9dcbb0b35a51ebd51",
+  "files": 17,
+  "expected_cases": 52,
+  "command": "cd example && qsub run.pbs",
+  "changes": "Dynamic distinct server-selected warm/timed ports MPI metadata broadcast, explicit server-B/client-P, subprocess normal MPI finalization; integrity-c no-v and isolated device probe retained",
+  "local_tests": "135passed18subtests"
+}

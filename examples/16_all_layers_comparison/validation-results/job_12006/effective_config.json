@@ -1,0 +1,58 @@
+{
+  "scales": [
+    1,
+    2
+  ],
+  "gpus_per_node": 4,
+  "sizes": [
+    1048576,
+    2097152,
+    4194304
+  ],
+  "iterations": 20,
+  "warmup": 5,
+  "timeout": 300,
+  "layers": {
+    "fi": true,
+    "osu": true,
+    "native_nccl": true,
+    "cuda": true,
+    "torch_dist": true,
+    "torchcomms": true,
+    "nixl": true
+  },
+  "collectives": [
+    "allreduce",
+    "allgather",
+    "broadcast",
+    "reduce",
+    "reduce_scatter",
+    "sendrecv",
+    "alltoall"
+  ],
+  "osu_collectives": [
+    "allreduce",
+    "allgather",
+    "alltoall",
+    "bcast",
+    "reduce"
+  ],
+  "site": {
+    "mpiexec": "/opt/cray/pals/1.8/bin/mpiexec",
+    "cxx": "CC",
+    "cuda_root": "/opt/nvidia/hpc_sdk/Linux_aarch64/25.9/cuda/13.0",
+    "python": "/home/kaushikvelusamy/node_health_20261026/venv_tc/bin/python",
+    "nccl_root": "/home/kaushikvelusamy/node_health_20261026/venv_tc/lib/python3.12/site-packages/nvidia/nccl",
+    "mpi4py": "/home/kaushikvelusamy/dlcomm-alltest-20261024/mpi4py_only",
+    "nccl_plugin": "/home/kaushikvelusamy/node_health_20261026/plugin/lib",
+    "osu": "/home/kaushikvelusamy/Dynamo_Slingshot_tara/bench_install_gtl/libexec/osu-micro-benchmarks/mpi",
+    "nixl_root": "/home/kaushikvelusamy/Dynamo_Slingshot_tara",
+    "nixl_python": "/home/kaushikvelusamy/Dynamo_Slingshot_tara/venv/bin/python",
+    "nixl_cuda_lib": "/opt/nvidia/hpc_sdk/Linux_aarch64/25.9/cuda/12.9/lib64",
+    "fi_bin": "/home/kaushikvelusamy/Dynamo_Slingshot_tara/shs-libfabric-install/bin",
+    "provider": "cxi",
+    "nixl_backend": "LIBFABRIC",
+    "nccl_proto": "Simple",
+    "nccl_algo": "default"
+  }
+}

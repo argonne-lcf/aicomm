@@ -1,0 +1,53 @@
+layer,cell,nodes,ranks,memory,placement,status,reason,exit_code,measurement_count
+fi,inventory_host,1,1,host,same-node,CAPABILITY,CXI inventory only; not a performance measurement,0,0
+fi,host_1048576,1,2,host,same-node,UNSUPPORTED,CXI has no same-node loopback (fi_domain -38),,0
+fi,host_2097152,1,2,host,same-node,UNSUPPORTED,CXI has no same-node loopback (fi_domain -38),,0
+fi,host_4194304,1,2,host,same-node,UNSUPPORTED,CXI has no same-node loopback (fi_domain -38),,0
+fi,inventory_device,1,1,device,same-node,CAPABILITY,CXI inventory only; not a performance measurement,0,0
+fi,device_1048576,1,2,device,same-node,UNSUPPORTED,CXI has no same-node loopback (fi_domain -38),,0
+fi,device_2097152,1,2,device,same-node,UNSUPPORTED,CXI has no same-node loopback (fi_domain -38),,0
+fi,device_4194304,1,2,device,same-node,UNSUPPORTED,CXI has no same-node loopback (fi_domain -38),,0
+osu,host_allreduce,1,4,host,same-node,PASS,measured_with_scoped_validation,0,3
+osu,host_allgather,1,4,host,same-node,PASS,measured_with_scoped_validation,0,3
+osu,host_alltoall,1,4,host,same-node,PASS,measured_with_scoped_validation,0,3
+osu,host_bcast,1,4,host,same-node,PASS,measured_with_scoped_validation,0,3
+osu,host_reduce,1,4,host,same-node,PASS,measured_with_scoped_validation,0,3
+osu,device_allreduce,1,4,device,same-node,PASS,measured_with_scoped_validation,0,3
+osu,device_allgather,1,4,device,same-node,PASS,measured_with_scoped_validation,0,3
+osu,device_alltoall,1,4,device,same-node,PASS,measured_with_scoped_validation,0,3
+osu,device_bcast,1,4,device,same-node,PASS,measured_with_scoped_validation,0,3
+osu,device_reduce,1,4,device,same-node,PASS,measured_with_scoped_validation,0,3
+native_nccl,collectives,1,4,device,same-node,PASS,measured_with_scoped_validation,0,21
+cuda,copies,1,4,host/device,same-node,PASS,measured_with_scoped_validation,0,24
+torch_dist,collectives,1,4,device,same-node,PASS,measured_with_scoped_validation,0,42
+torchcomms,collectives,1,4,device,same-node,PASS,measured_with_scoped_validation,0,42
+nixl,DRAM_READ,1,2,DRAM,same-node,UNSUPPORTED,remote NIC path requires two nodes; CXI has no loopback,,0
+nixl,DRAM_WRITE,1,2,DRAM,same-node,UNSUPPORTED,Tara LIBFABRIC WRITE unsupported; never substitute READ,,0
+nixl,VRAM_READ,1,2,VRAM,same-node,UNSUPPORTED,remote NIC path requires two nodes; CXI has no loopback,,0
+nixl,VRAM_WRITE,1,2,VRAM,same-node,UNSUPPORTED,Tara LIBFABRIC WRITE unsupported; never substitute READ,,0
+fi,inventory_host,2,2,host,cross-node,CAPABILITY,CXI inventory only; not a performance measurement,0,0
+fi,host_1048576,2,2,host,cross-node,PASS,measured_with_scoped_validation,0,2
+fi,host_2097152,2,2,host,cross-node,PASS,measured_with_scoped_validation,0,2
+fi,host_4194304,2,2,host,cross-node,PASS,measured_with_scoped_validation,0,2
+fi,inventory_device,2,2,device,cross-node,CAPABILITY,CXI inventory only; not a performance measurement,0,0
+fi,device_1048576,2,2,device,cross-node,UNSUPPORTED,installed_fi_pingpong_has_no_device_memory_option; FI_HMEM capability is not a transfer,,0
+fi,device_2097152,2,2,device,cross-node,UNSUPPORTED,installed_fi_pingpong_has_no_device_memory_option; FI_HMEM capability is not a transfer,,0
+fi,device_4194304,2,2,device,cross-node,UNSUPPORTED,installed_fi_pingpong_has_no_device_memory_option; FI_HMEM capability is not a transfer,,0
+osu,host_allreduce,2,8,host,cross-node,PASS,measured_with_scoped_validation,0,3
+osu,host_allgather,2,8,host,cross-node,PASS,measured_with_scoped_validation,0,3
+osu,host_alltoall,2,8,host,cross-node,PASS,measured_with_scoped_validation,0,3
+osu,host_bcast,2,8,host,cross-node,PASS,measured_with_scoped_validation,0,3
+osu,host_reduce,2,8,host,cross-node,PASS,measured_with_scoped_validation,0,3
+osu,device_allreduce,2,8,device,cross-node,PASS,measured_with_scoped_validation,0,3
+osu,device_allgather,2,8,device,cross-node,PASS,measured_with_scoped_validation,0,3
+osu,device_alltoall,2,8,device,cross-node,PASS,measured_with_scoped_validation,0,3
+osu,device_bcast,2,8,device,cross-node,PASS,measured_with_scoped_validation,0,3
+osu,device_reduce,2,8,device,cross-node,PASS,measured_with_scoped_validation,0,3
+native_nccl,collectives,2,8,device,cross-node,PASS,measured_with_scoped_validation,0,21
+cuda,copies,2,8,host/device,cross-node,PASS,measured_with_scoped_validation,0,24
+torch_dist,collectives,2,8,device,cross-node,PASS,measured_with_scoped_validation,0,42
+torchcomms,collectives,2,8,device,cross-node,PASS,measured_with_scoped_validation,0,42
+nixl,DRAM_READ,2,2,DRAM,cross-node,PASS,measured_with_scoped_validation,0,3
+nixl,DRAM_WRITE,2,2,DRAM,cross-node,UNSUPPORTED,Tara LIBFABRIC WRITE unsupported; never substitute READ,,0
+nixl,VRAM_READ,2,2,VRAM,cross-node,PASS,measured_with_scoped_validation,0,3
+nixl,VRAM_WRITE,2,2,VRAM,cross-node,UNSUPPORTED,Tara LIBFABRIC WRITE unsupported; never substitute READ,,0

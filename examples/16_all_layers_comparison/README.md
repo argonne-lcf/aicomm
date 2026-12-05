@@ -1,123 +1,88 @@
-# Example 16 — all layers, both scales
+# Example 16: standalone Tara all-layer comparison
 
-Runs every measurement layer at 1 node / 12 ranks and 2 nodes / 24 ranks, and
-produces the cross-layer comparison.
+Everything needed at runtime is in this folder, apart from explicitly configured
+site compilers, Python environments, libraries and OSU/fabtests binaries. No
+sibling examples or tools harness is called. Based on upstream example16 at
+`3dcc8bebe793f920860985e611f142d5615422d9` and its Tara validation profile.
 
-## Contents
+This replaces the old example16 wrapper, shared `run_all_scales.sh` harness,
+and `probe_tc03.py` dependency. Its default configuration targets Tara CUDA/NCCL;
+it is not an Aurora/Sunspot XPU launcher. Other platform-specific examples and
+shared library implementations remain unchanged.
 
-| File | Purpose |
-|---|---|
-| `jobscript_all_layers.sh` | wrapper around `tools/run_all_scales.sh` |
-
-## Running
-
-```
-qsub jobscript_all_layers.sh                          # shipped torchcomms (0.1.0)
-qsub -v AICOMM_TC_STACK=local jobscript_all_layers.sh     # torchcomms 0.3.0
-```
-
-Results are written to
-`/lus/flare/projects/datascience/kaushik/AIComm/validation/<timestamp>/`, one
-directory per scale.
-
-## Layers
-
-Lowest to highest in the stack:
-
-| Layer | Buffers | Path |
-|---|---|---|
-| libfabric (FI) | host/device | raw fabric API — the bottom |
-| OSU / MPI | host | MPI collectives |
-| C++ oneCCL | device | CCL called directly from C++ |
-| C++ SYCL transfer | device | H2D / D2H / D2D copies |
-| torch.distributed | device | XCCL through PyTorch |
-| torchcomms | device | XCCL through the torchcomms API |
-| NIXL | host/device | point-to-point RDMA — the top |
-
-OSU uses host buffers while the other layers use device buffers, so OSU
-columns are not same-path with the rest. The comparison tool reports the
-difference rather than computing a ratio across it; see the cross-layer
-comparison section of the top-level README.
-
-## Where NIXL sits, and why it is at the top
-
-NIXL is **above** torchcomms, not below libfabric. It is not a lower-level
-transport that the collective stack is built on — it is a *separate consumer*
-of the same fabric, used by inference serving (Dynamo/vLLM KV transfer) the
-way a training job uses torchcomms.
-
-Placing it below MPI would assert that the collectives run on top of it, which
-is false, and would split the training path (`osu → ccl → torch → torchcomms`)
-in half.
-
-The practical consequence: a torchcomms → NIXL gap is labelled *"different
-consumer of the fabric, not a subset"* instead of being attributed to an
-overhead component, because the difference between them is not something
-torchcomms lost.
-
-## Fabric layers are opt-in
-
-The FI and NIXL stages are off by default and enabled with `AICOMM_FABRIC=1`:
-
-```
-qsub -v AICOMM_FABRIC=1,AICOMM_NIXL_REPRO=/path/to/repro_nixl_2rank_transfer.py \
-     jobscript_all_layers.sh
+```bash
+python3 -m pytest . -q          # includes all 28 example tests; needs pytest + PyYAML
+python3 standalone.py --dry-run --hosts node0,node1 --out /tmp/tara-plan
+qsub run.pbs                   # submit from this folder
+# Existing two-node PBS allocation:
+python standalone.py --out results/manual
 ```
 
-They are not in the default path because Aurora has no CXI provider — running
-them there would print "not measured" on every line and add nothing. A layer
-that cannot apply is skipped **with a stated reason**, never emitted as a zero.
+Driver needs PyYAML. The supplied PBS script loads the Tara GNU/MPI/CUDA13
+modules; configure site paths via `config.yaml` or its documented `TARA_*`
+environment overrides. Do not install/replace source packages to run it.
+CUDA13 torch/NCCL and CUDA12 NIXL remain separate subprocess environments.
+NIXL requires PBS `select=2:ngpus=4` for SLINGSHOT_VNIS. Natural nodefile order
+is preserved. The allocation runs both one-node/four-GPU and two-node/eight-GPU
+scales. GTL is enabled only for OSU device cases. NCCL Simple is explicit:
+LL128 is known to corrupt on Tara; this restriction is not a vendor repair.
 
-`AICOMM_FI_PROV` (default `cxi`), `AICOMM_NIXL_GIB` (0.25) and
-`AICOMM_NIXL_ITERS` (5) tune the stages.
+Default deterministic plan: 52 launch/capability/status cases, 26 at each
+scale. Enabled categories: raw FI, host/device OSU/MPI, native C++ NCCL,
+native CUDA copies, torch.distributed NCCL, torchcomms NCCL, NIXL DRAM/VRAM.
+Seven collectives and both Python sync/async API modes use the same common
+1/2/4 MiB sizes, five warmups and twenty timed iterations. Both Python
+backends check every output after every iteration, outside timing, waiting
+work handles and synchronizing CUDA. Native sources retain upstream whole-
+output validation. Native ccl source only changes configurable warmup.
 
-## NIXL needs two nodes
+Outputs: `cases.json` (exact commands), `effective_config.json`, source hashes,
+build logs, full per-case stdout and NCCL transport logs, `status.json`,
+`summary.json`, `results_summary.csv` (actual metrics), and
+`launch_status.csv` (separate capability/unsupported/launch ledger). Existing
+output artifacts are rejected before execution; use a fresh output folder. Incremental summaries survive interruption. No-data exit 0,
+nonfinite metrics, corruption and incorrect row counts fail. Timeout is a
+separate status, not missing support. Missing dependencies are UNAVAILABLE.
+Unsupported cases remain explicit: one-node CXI remote transfers and current
+Tara LIBFABRIC WRITE; WRITE is never silently replaced by READ. FI inventory
+is CAPABILITY, never a bandwidth result. FI device transfer must actually
+execute with a CUDA-memory-capable executable; the installed pingpong lacks `-D` and is explicitly UNSUPPORTED, not silently host-staged. Advertising FI_HMEM alone is not a pass.
 
-At the 1-node scale the NIXL stage does not produce a number. The repro script
-refuses a same-node transfer outright:
+## Verified validation
 
-```
-ERROR: need exactly 2 distinct nodes, saw 1: [...].
-       a same-node transfer proves nothing about the fabric.
-```
+Job `12006` finished `PASS_SUPPORTED`: 52/52 cases, 33 PASS, 15 explicitly
+UNSUPPORTED, 4 CAPABILITY, no failures or timeouts. See `VALIDATION.md` and the
+included `validation-results/job_12006/` small real evidence (330 metric rows).
+Full raw evidence remains in the shared immutable v4-evidence directory.
 
-That refusal is correct — an intra-node copy never reaches the NIC, so a
-"bandwidth" from it would measure memcpy and invite a false comparison against
-the 2-node result. The 1-node scale therefore covers the collective layers and
-the FI inventory, and records NIXL as not-applicable with the reason attached.
+Raw FI host throughput is approximately 0.70–0.72 GB/s **including `-c` integrity
+fill/check work in the timed loop**, not wire-speed bandwidth. The actual CSV
+labels these rows `fi_pingpong_-c_data_integrity`. It is not comparable to v1's
+roughly20GB/s debug-only/no-`-c` workload. Dynamic distinct warm/timed control
+ports are communicated via MPI metadata only; FI carries payload. Driver device
+help probing occurs once outside mpiexec in the isolated FI environment;
+failed probes remain failures, not unsupported verdicts.
 
-Measured on Tara North (job 6931), 2 nodes, 0.25 GiB READ, 5 iterations:
+## Scope and units
 
-| Memory | best | mean | rails | byte-exact |
-|---|---|---|---|---|
-| DRAM | 13.18 GB/s | 7.97 GB/s | 4 (cxi0–3) | PASS |
-| VRAM | 11.94 GB/s | 8.48 GB/s | 1 (cxi0) | PASS |
+All times in normalized rows are ms; bandwidth is decimal GB/s, algorithm and
+bus bandwidth are distinct. Installed fi_pingpong MB/sec is divided by 1000; seven-column Gb/s format is divided by eight; raw lines
+are retained. OSU latency uses us internally and is converted to ms; validation
+is requested with `-c`. CUDA reports aggregate and per-rank throughput,
+pinned/pageable memory and four copy families (with pinned/pageable bidirectional variants); these are local GPU
+copies, not NIC tests. NCCL transport logs are evidence, not inferred from
+performance. No whole environment dump is collected.
 
-VRAM lights one rail because GPU→NIC affinity pins a device to its local NIC;
-four GPUs driving traffic are needed to light all four. This is why the rail
-count is printed next to the bandwidth rather than assumed.
+`bytes` means per-rank float32 input bytes for collectives; allgather has
+world-size output, reduce_scatter has input/world output. Python JSON also
+records input/output/moved bytes. Native sendrecv uses only ranks 0 and 1;
+Python sendrecv runs disjoint rank pairs. Do not compare those rows as equal
+traffic. No ratio table across unlike host/device or algorithm contracts.
 
-## torchcomms stack selection
-
-The torchcomms that ships with `frameworks/2025.3.1` is version 0.1.0. It
-implements `all_reduce` and stubs the remaining operations with
-`XCCL <op> is not supported now and will be added later`, so a default run
-produces one torchcomms column.
-
-`AICOMM_TC_STACK=local` selects the 0.3.0 build, which implements 12 of 12
-probed operations including point-to-point. That build pairs with torch
-2.13, while the other layers run torch 2.10, so a torchcomms-versus-PyTorch
-gap carries a version difference as well as a library difference. See
-`docs/findings/04` for the size of that effect where it has been measured.
-
-## Why this is a wrapper
-
-The harness itself is `tools/run_all_scales.sh`, which produced the published
-numbers. Copying it into the example directory would create a second copy to
-keep in step, and the two would drift. The wrapper only locates and executes
-it.
-
-## Comparing results afterwards
-
-```
-python -m aicomm_benchmark.analysis.compare_layers <results-dir>/1node_12rank --ranks 12
+NIXL MPI rendezvous carries metadata/control only; LIBFABRIC READ carries
+payload, with manual bounded progress and whole-buffer byte-exact verification
+after each size's transfer loop. Constant-pattern checks are not permutation
+certification or per-iteration certification. Registration/metadata time is
+separate from transfer time. Unsupported/unavailable cases contain no synthetic
+performance. `PASS_SUPPORTED` means every supported configured case completed;
+raw results must still be read for precise platform/operation scope.

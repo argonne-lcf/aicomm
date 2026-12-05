@@ -27,7 +27,6 @@ REPO = Path(__file__).resolve().parents[1]
 NODEFILE_6935 = "x4820c7s6b1n0\nx4820c7s0b0n0\n"
 
 SCRIPTS = [
-    REPO / "tools" / "run_all_scales.sh",
     REPO / "examples" / "20_fabric_layers" / "jobscript_fabric_layers.sh",
 ]
 
@@ -89,3 +88,27 @@ def test_nodefile_ordering_rationale_is_written_down(script):
     assert "pals" in text and "sort -u" in text, (
         f"{script.name} should explain why the nodefile order is load-bearing"
     )
+
+
+def test_standalone_dry_run_preserves_natural_unique_pals_hosts(tmp_path, monkeypatch):
+    import json
+    import sys
+    from _example16_support import EXAMPLE
+    nodefile = tmp_path / "nodefile"
+    # Nonadjacent repeated slots must be deduplicated without sorting.
+    nodefile.write_text(NODEFILE_6935 + NODEFILE_6935.splitlines()[0] + "\n")
+    monkeypatch.setenv("PBS_NODEFILE", str(nodefile))
+    output = tmp_path / "out"
+    result = subprocess.run([sys.executable, str(EXAMPLE / "standalone.py"), "--dry-run", "--out", str(output)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    cases = json.loads((output / "cases.json").read_text())
+    assert len(cases) == 52
+    from _example16_support import load_module
+    driver = load_module()
+    config = driver.load_config(EXAMPLE / "config.yaml")
+    for case in cases:
+        hosts = case["command"][case["command"].index("--hosts") + 1]
+        assert hosts == ",".join(NODEFILE_6935.splitlines()[:case["nodes"]])
+        assert driver.environment(config, case)["MASTER_ADDR"] == NODEFILE_6935.splitlines()[0]
+        if case["layer"] == "fi" and "--server" in case["command"]:
+            assert case["command"][case["command"].index("--server") + 1] == NODEFILE_6935.splitlines()[0]

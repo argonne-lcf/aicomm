@@ -1,6 +1,6 @@
 // pci_fixed_cuda.cu -- host-device transfer bandwidth, CUDA.
 //
-// A CUDA translation of aicomm/transfer/pci_fixed.cpp, which is written in
+// A CUDA translation of aicomm_benchmark/transfer/pci_fixed.cpp, which is written in
 // SYCL and therefore cannot build on an NVIDIA machine. The measurement is
 // kept faithful to the reference so the two can be compared directly:
 //
@@ -8,7 +8,7 @@
 //   * the same min-over-iterations timing, reduced across ranks with
 //     MPI_MIN on the start and MPI_MAX on the end
 //   * the same "LAYER=cpp ..." output contract, so the existing parser in
-//     aicomm/analysis/parse_layers.py reads this without modification
+//     aicomm_benchmark/analysis/parse_layers.py reads this without modification
 //
 // Mapping of the SYCL constructs:
 //   sycl::malloc_host   -> cudaHostAlloc      (pinned host memory)

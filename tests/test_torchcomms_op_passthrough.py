@@ -25,7 +25,7 @@ import types
 
 import pytest
 
-from aicomm.comm import torchcomms_backend as tcb
+from aicomm_benchmark.comm import torchcomms_backend as tcb
 
 
 class _OpaqueOp:
@@ -105,7 +105,7 @@ class TestCheckerOpNaming:
     """_op_to_name must recognise an opaque op instead of silently skipping."""
 
     def test_opaque_ops_resolve_to_canonical_names(self, fake_tc):
-        from aicomm.analysis import correctness as C
+        from aicomm_benchmark.analysis import correctness as C
 
         expected = {"SUM": "sum", "MIN": "min", "MAX": "max",
                     "PRODUCT": "prod"}
@@ -118,13 +118,13 @@ class TestCheckerOpNaming:
 
     def test_avg_still_skips_rather_than_crashing(self, fake_tc):
         """_expected_reduced has no closed form for AVG; skip, never guess."""
-        from aicomm.analysis import correctness as C
+        from aicomm_benchmark.analysis import correctness as C
 
         assert C._op_to_name(fake_tc.ReduceOp.AVG, None) is None
 
     def test_torch_distributed_ops_still_resolve(self):
         """The existing name-based path must keep working."""
-        from aicomm.analysis import correctness as C
+        from aicomm_benchmark.analysis import correctness as C
 
         class _TorchOp:
             def __init__(self, t):
@@ -138,6 +138,6 @@ class TestCheckerOpNaming:
         assert C._op_to_name(_TorchOp("PRODUCT"), None) == "prod"
 
     def test_none_is_still_none(self):
-        from aicomm.analysis import correctness as C
+        from aicomm_benchmark.analysis import correctness as C
 
         assert C._op_to_name(None, None) is None

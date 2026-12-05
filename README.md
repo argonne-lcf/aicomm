@@ -1,4 +1,4 @@
-# Deep Learning Communication (AIComm) Benchmark
+# AI Communication Benchmark
 
 **AIComm** is a communication benchmark designed for Deep Learning and AI workloads. Collective communication performance is often the primary bottleneck in AI training, inference, reasoning, and large-scale applications. AIComm emulates the communication patterns of the latest large language models (LLMs) and AI applications at scale, specifically targeting deployments of 50,000 GPUs and beyond.
 
@@ -18,7 +18,7 @@ Requires Python 3.9-3.13 (hydra-core 1.3.x does not start on Python 3.14).
 ```bash
 pip install aicomm-benchmark            # latest release from PyPI
 # or the current master:
-pip install git+https://github.com/argonne-lcf/aicomm.git
+pip install git+https://github.com/argonne-lcf/aicomm-benchmark.git
 ```
 
 The example configs live in `examples/` in this repository, so clone it to get them.
@@ -160,7 +160,7 @@ export MASTER_ADDR=$(ip -4 addr show dev hsn0 | awk '/inet/{print $2}' | cut -d/
 
 # SLURM execution
 srun --ntasks=16 --export=ALL --cpu-bind=threads \
-  python3 -m aicomm.aicomm_main \
+  python3 -m aicomm_benchmark.aicomm_main \
   --config-path="$SCRIPT_DIR" \
   --config-name=8_rccl_pytorch
 ```
@@ -198,7 +198,7 @@ export COORDINATOR_PORT=1234
 
 # SLURM execution with JAX-specific parameters
 srun --ntasks=16 --gpus-per-task=1 --cpus-per-task=1 --export=ALL \
-  python3 -m aicomm.aicomm_main \
+  python3 -m aicomm_benchmark.aicomm_main \
   --config-path="$SCRIPT_DIR" \
   --config-name=9_rccl_jax
 ```
@@ -217,13 +217,13 @@ AIComm includes built-in correctness verification for all collective operations.
 
 ## Cross-layer comparison
 
-`aicomm.analysis.compare_layers` places OSU/MPI, C++ oneCCL, C++ SYCL transfer, torch.distributed and torchcomms side by side for the same operation and message size.
+`aicomm_benchmark.analysis.compare_layers` places OSU/MPI, C++ oneCCL, C++ SYCL transfer, torch.distributed and torchcomms side by side for the same operation and message size.
 
 
 ## How to contribute
 
 We welcome contributions from the community to the benchmark code.
-If you would like to contribute, please submit an issue to https://github.com/argonne-lcf/aicomm/issues, and contact ALCF AICOMM team, Kaushik Velusamy at kaushik.v@anl.gov , Musa Cim at mtc5693@psu.edu
+If you would like to contribute, please submit an issue to https://github.com/argonne-lcf/aicomm-benchmark/issues, and contact ALCF AICOMM team, Kaushik Velusamy at kaushik.v@anl.gov , Musa Cim at mtc5693@psu.edu
 
 ## Citation and Reference
 
@@ -240,3 +240,7 @@ Copyright (c) 2025, UChicago Argonne, LLC All Rights Reserved
 If you have questions about your rights to use or distribute this software, please contact Argonne Intellectual Property Office at partners@anl.gov
 
 NOTICE. This Software was developed under funding from the U.S. Department of Energy and the U.S. Government consequently retains certain rights. As such, the U.S. Government has been granted for itself and others acting on its behalf a paid-up, nonexclusive, irrevocable, worldwide license in the Software to reproduce, distribute copies to the public, prepare derivative works, and perform publicly and display publicly, and to permit others to do so.
+
+## Package identity
+
+Install with `pip install aicomm-benchmark`; import with `import aicomm_benchmark`; launch with `aicomm-benchmark` or `python -m aicomm_benchmark`. The old `aicomm` import and command are temporary compatibility aliases. Python imports use underscores because hyphens are not valid in import statements.

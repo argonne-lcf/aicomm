@@ -2,8 +2,8 @@
 
 import pytest
 
-from aicomm.osu.compare import compare, format_table
-from aicomm.osu.runner import parse_osu_output
+from aicomm_benchmark.osu.compare import compare, format_table
+from aicomm_benchmark.osu.runner import parse_osu_output
 
 BW = parse_osu_output(
     "# OSU MPI Bandwidth Test v7.1\n"

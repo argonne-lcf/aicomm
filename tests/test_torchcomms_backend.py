@@ -13,11 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from aicomm.comm import torchcomms_backend as tcb
+from aicomm_benchmark.comm import torchcomms_backend as tcb
 
-SRC = Path(__file__).resolve().parents[1] / "aicomm" / "comm" / "collectives.py"
-MAIN = Path(__file__).resolve().parents[1] / "aicomm" / "aicomm_main.py"
-PKG = Path(__file__).resolve().parents[1] / "aicomm"
+SRC = Path(__file__).resolve().parents[1] / "aicomm_benchmark" / "comm" / "collectives.py"
+MAIN = Path(__file__).resolve().parents[1] / "aicomm_benchmark" / "aicomm_main.py"
+PKG = Path(__file__).resolve().parents[1] / "aicomm_benchmark"
 
 
 def _dist_calls_used():

@@ -3,7 +3,7 @@
 **Status:** builds and runs at 12 and 24 ranks. Collective figures below are
 measured; `reduce_scatter` is **retracted pending a re-run** (see "Retracted
 numbers").
-**File:** `aicomm/ccl/ccl_bench.cpp`
+**File:** `aicomm_benchmark/ccl/ccl_bench.cpp`
 **Jobs:** 8824748 (first compile), 8825050, 8825296 (measured)
 
 ## Why the layer exists
@@ -116,7 +116,7 @@ needs to run against emitted records, not synthetic ones.
 ## Comparability
 
 Bus bandwidth uses the same per-collective factors as
-`aicomm/analysis/bandwidth.py`:
+`aicomm_benchmark/analysis/bandwidth.py`:
 
 ```
 allreduce                      2(n-1)/n
@@ -127,6 +127,6 @@ sendrecv                         1
 ```
 
 Output is one `LAYER=cpp_ccl` line per (collective, size), parsed by
-`aicomm.analysis.parse_layers`. Buffers are device-resident, so these figures
+`aicomm_benchmark.analysis.parse_layers`. Buffers are device-resident, so these figures
 are same-path with the torch layers and not with OSU (see the README section on
 cross-layer comparison).

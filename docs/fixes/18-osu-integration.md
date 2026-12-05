@@ -2,7 +2,7 @@
 
 **Status:** implemented; OSU 7.1 builds and runs at both scales
 
-**Files:** `aicomm/osu/{__init__,runner,compare}.py` (new),
+**Files:** `aicomm_benchmark/osu/{__init__,runner,compare}.py` (new),
 `tests/test_osu_integration.py`, `tests/test_osu_compare.py` (new),
 `run_osu.sh`
 
@@ -139,8 +139,8 @@ ratio carries meaning.
 ## Usage
 
 ```python
-from aicomm.osu import run_osu, equivalent_for
-from aicomm.osu.compare import compare, format_table
+from aicomm_benchmark.osu import run_osu, equivalent_for
+from aicomm_benchmark.osu.compare import compare, format_table
 
 osu = run_osu("osu_allreduce", ranks=24, ppn=12, min_size=1024, max_size=4194304)
 print(format_table([compare("allreduce", 4194304, measured_bps, osu)]))

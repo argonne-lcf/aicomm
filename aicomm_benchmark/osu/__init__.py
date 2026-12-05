@@ -9,7 +9,7 @@ floor of X GB/s", which is the difference between a measurement and a result.
 See ``docs/fixes/18-osu-integration.md``.
 """
 
-from aicomm.osu.runner import (  # noqa: F401
+from aicomm_benchmark.osu.runner import (  # noqa: F401
     OSU_EQUIVALENTS,
     OsuNotFound,
     OsuResult,

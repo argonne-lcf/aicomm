@@ -26,7 +26,7 @@
 
 set -u
 REPO_ROOT="${AICOMM_REPO_ROOT:-${PBS_O_WORKDIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}}"
-if [ ! -f "$REPO_ROOT/aicomm/ccl/ccl_bench.cpp" ]; then
+if [ ! -f "$REPO_ROOT/aicomm_benchmark/ccl/ccl_bench.cpp" ]; then
     echo "FATAL: invalid repository root $REPO_ROOT; set AICOMM_REPO_ROOT" >&2
     exit 1
 fi
@@ -92,9 +92,9 @@ echo "############ BUILD ############"
 # to a different path than the one compiled here. Assert the markers the
 # current fixes introduce, and refuse to run without them.
 for marker_file in \
-    "MAP rank=:aicomm/ccl/ccl_bench.cpp" \
-    "MOVED_BYTES:aicomm/ccl/ccl_bench.cpp" \
-    "MAP rank=:aicomm/transfer/pci_fixed.cpp" ; do
+    "MAP rank=:aicomm_benchmark/ccl/ccl_bench.cpp" \
+    "MOVED_BYTES:aicomm_benchmark/ccl/ccl_bench.cpp" \
+    "MAP rank=:aicomm_benchmark/transfer/pci_fixed.cpp" ; do
     marker="${marker_file%%:*}"
     src="${marker_file#*:}"
     if ! grep -q "$marker" "$src"; then
@@ -104,13 +104,13 @@ for marker_file in \
 done
 echo "source markers verified (per-rank device selection + busbw numerator)"
 
-mpicxx -cxx=icpx -fsycl -std=c++17 -O2 -DAICOMM_XCCL aicomm/ccl/ccl_bench.cpp \
+mpicxx -cxx=icpx -fsycl -std=c++17 -O2 -DAICOMM_XCCL aicomm_benchmark/ccl/ccl_bench.cpp \
     -o "$RUN/ccl_bench" -I"$CCL/include" -L"$CCL/lib" -lccl 2>&1 | grep -v "^/usr/bin/ld: warning" | head -5
 echo "CCL_BUILD_EXIT=${PIPESTATUS[0]}"
 
 # pci_fixed.cpp calls MPI_Barrier/MPI_Reduce, so it needs the MPI wrapper,
 # not bare icpx (job 8824800: undefined reference to MPI_Barrier).
-mpicxx -cxx=icpx -fsycl -std=c++17 -O2 aicomm/transfer/pci_fixed.cpp \
+mpicxx -cxx=icpx -fsycl -std=c++17 -O2 aicomm_benchmark/transfer/pci_fixed.cpp \
     -o "$RUN/pci_fixed" 2>&1 | grep -v "^/usr/bin/ld: warning" | head -5
 echo "PCI_BUILD_EXIT=${PIPESTATUS[0]}"
 
@@ -525,7 +525,7 @@ for tag in 1node_12rank 2node_24rank; do
     nr=12; [ "$tag" = "2node_24rank" ] && nr=24
     echo ""
     echo "=== $tag ==="
-    "$PY_FW" -m aicomm.analysis.compare_layers "$RUN/$tag" --ranks "$nr" 2>&1 | head -80
+    "$PY_FW" -m aicomm_benchmark.analysis.compare_layers "$RUN/$tag" --ranks "$nr" 2>&1 | head -80
 done
 
 echo ""

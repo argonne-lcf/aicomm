@@ -8,8 +8,8 @@ import os
 
 import pytest
 
-from aicomm.verify import failures
-from aicomm.analysis.results import build_results, write_results, write_csv, config_hash
+from aicomm_benchmark.verify import failures
+from aicomm_benchmark.analysis.results import build_results, write_results, write_csv, config_hash
 
 
 @pytest.fixture(autouse=True)

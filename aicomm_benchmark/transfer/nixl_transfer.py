@@ -2,7 +2,7 @@
 
 Purpose
 -------
-``aicomm.transfer.h2d`` measures the host-device link through the framework's
+``aicomm_benchmark.transfer.h2d`` measures the host-device link through the framework's
 own copy path (``torch.Tensor.copy_``). That answers "how fast is this PCIe /
 NVLink-C2C link under CUDA", which is the right question for a training job
 whose tensors already live in torch.
@@ -33,7 +33,7 @@ Patterns measured
 two can be compared directly on one plot. ``d2d`` here is intra-process device
 to device (two distinct device buffers), matching ``h2d.measure``'s definition.
 
-Methodology mirrors ``aicomm.transfer.h2d`` deliberately -- shuffled iota
+Methodology mirrors ``aicomm_benchmark.transfer.h2d`` deliberately -- shuffled iota
 fill, best-of-N, optional barrier before each iteration -- so that a NIXL
 number and a CUDA number for the same direction differ only by the transfer
 mechanism under test.
@@ -106,7 +106,7 @@ def plugins(agent_name: str = "aicomm_probe") -> list[str]:
 class NixlTransferResult:
     """One measured NIXL transfer pattern.
 
-    Field names match :class:`aicomm.transfer.h2d.TransferResult` so both can
+    Field names match :class:`aicomm_benchmark.transfer.h2d.TransferResult` so both can
     feed one table; ``backend`` is the addition, because a NIXL bandwidth
     figure is meaningless without naming the plugin that carried it.
     """

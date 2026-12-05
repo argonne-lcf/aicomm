@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from aicomm.osu import runner as osu
+from aicomm_benchmark.osu import runner as osu
 
 # Real OSU 7.x output shapes. Copied from the documented format rather than
 # invented, because a parser tested only against its own assumptions is not
@@ -90,7 +90,7 @@ def test_every_aicomm_collective_maps_to_a_real_osu_benchmark():
 
 def test_equivalence_map_covers_the_registry():
     """Every registered AIComm collective is either mapped or knowingly absent."""
-    from aicomm.comm.collectives import COLLECTIVES, init_framework_constants
+    from aicomm_benchmark.comm.collectives import COLLECTIVES, init_framework_constants
 
     init_framework_constants("pytorch")
     unmapped = sorted(set(COLLECTIVES) - set(osu.OSU_EQUIVALENTS))

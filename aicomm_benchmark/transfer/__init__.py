@@ -6,7 +6,7 @@ training while leaving collective benchmarks looking healthy. Measuring H2D and
 D2H directly turns that invisible ceiling into a reported number.
 """
 
-from aicomm.transfer.h2d import (
+from aicomm_benchmark.transfer.h2d import (
     TransferResult,
     fill_shuffled,
     format_table,

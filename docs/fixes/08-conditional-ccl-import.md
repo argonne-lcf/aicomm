@@ -3,7 +3,7 @@
 **Status:** fixed; found by job 8824229
 
 **Severity:** critical — the benchmark could not start on Aurora's current module stack
-**File:** `aicomm/aicomm_main.py`
+**File:** `aicomm_benchmark/aicomm_main.py`
 **Found by:** Aurora validation job 8824229
 
 ## Defect

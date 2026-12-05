@@ -1,6 +1,6 @@
 # Example 17 — torchcomms through the standard runner
 
-Runs torchcomms as a AIComm backend through `aicomm.aicomm_main`, driven by
+Runs torchcomms as a AIComm backend through `aicomm_benchmark.aicomm_main`, driven by
 YAML like every other example. One Aurora node, 12 XPU ranks.
 
 ## Contents

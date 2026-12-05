@@ -8,7 +8,7 @@ objects that ``torch.distributed`` does. That is why it is wired in here as a
 and jax -- the framework axis costs 56 branch sites, this costs one.
 
 The design constraint is that the 13 registered collectives in
-``aicomm/comm/collectives.py`` already receive their communication module as a
+``aicomm_benchmark/comm/collectives.py`` already receive their communication module as a
 ``dist=`` parameter. So rather than branch inside every collective, this module
 exposes a ``TorchCommsDist`` object implementing the 17 ``dist.*`` functions
 those collectives actually call. The collectives are unmodified.
@@ -633,7 +633,7 @@ class TorchCommsDist:
     def get_backend(self, group=None) -> str:  # noqa: ARG002 - parity
         """Name of the transport moving this group's traffic.
 
-        aicomm/analysis/correctness.py calls ``dist.get_backend(group)`` to
+        aicomm_benchmark/analysis/correctness.py calls ``dist.get_backend(group)`` to
         decide which DEVICE a payload-free check (e.g. barrier) should build
         its probe tensor on. The adapter did not implement it, so under
         torchcomms that call raised AttributeError. The call site catches

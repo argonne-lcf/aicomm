@@ -12,7 +12,7 @@
 # torchcomms through the standard AIComm runner, 1 node / 12 XPU ranks.
 #
 # Unlike example 16, which drives the standalone comparison harness, this runs
-# torchcomms through aicomm.aicomm_main with a YAML configuration -- the same
+# torchcomms through aicomm_benchmark.aicomm_main with a YAML configuration -- the same
 # entry point as every other example. The backend is chosen in the YAML with
 # ccl_backend: torchcomms.
 #
@@ -145,7 +145,7 @@ print('TC_PATH=' + torchcomms.__file__)
         --cpu-bind depth \
         --pmi=pmix \
         --envall \
-        python3 -m aicomm.aicomm_main --config-path="$SCRIPT_DIR" --config-name="$CONFIG_NAME" 2>&1 | tee -a "$TERMINAL_LOG_FILE"
+        python3 -m aicomm_benchmark.aicomm_main --config-path="$SCRIPT_DIR" --config-name="$CONFIG_NAME" 2>&1 | tee -a "$TERMINAL_LOG_FILE"
 
 EXIT_STATUS=${PIPESTATUS[0]}
 exit $EXIT_STATUS

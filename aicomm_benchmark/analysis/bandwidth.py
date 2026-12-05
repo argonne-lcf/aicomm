@@ -36,8 +36,8 @@ Two things were wrong in the original module and are corrected here
 
 import re
 
-from aicomm.config import parse_buffer_size
-from aicomm.timer.timer import TIMES
+from aicomm_benchmark.config import parse_buffer_size
+from aicomm_benchmark.timer.timer import TIMES
 
 
 # --------------------------------------------------------------------------

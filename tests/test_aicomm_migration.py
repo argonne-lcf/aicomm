@@ -4,35 +4,35 @@ import subprocess
 import sys
 
 def test_legacy_modules_identical():
-    import aicomm.analysis.bandwidth as new
+    import aicomm_benchmark.analysis.bandwidth as new
     import dl_comm.analysis.bandwidth as old
     assert old is new
-    assert old.__name__ == 'aicomm.analysis.bandwidth'
+    assert old.__name__ == 'aicomm_benchmark.analysis.bandwidth'
 
 def test_environment_precedence():
     env = dict(os.environ, DLCOMM_TEST='legacy', AICOMM_TEST='canonical')
-    p = subprocess.run([sys.executable, '-c', "import aicomm,os;assert os.environ['AICOMM_TEST']=='canonical'"], env=env)
+    p = subprocess.run([sys.executable, '-c', "import aicomm_benchmark,os;assert os.environ['AICOMM_TEST']=='canonical'"], env=env)
     assert p.returncode == 0
 
 def test_old_environment_mapped():
     env = dict(os.environ, DL_COMM_MIGRATION_TEST='legacy')
     env.pop('AICOMM_MIGRATION_TEST', None)
-    p = subprocess.run([sys.executable, '-c', "import aicomm,os;assert os.environ['AICOMM_MIGRATION_TEST']=='legacy'"], env=env)
+    p = subprocess.run([sys.executable, '-c', "import aicomm_benchmark,os;assert os.environ['AICOMM_MIGRATION_TEST']=='legacy'"], env=env)
     assert p.returncode == 0
 
 def test_native_sources_present():
     from pathlib import Path
-    import aicomm
-    root = Path(aicomm.__file__).parent
+    import aicomm_benchmark
+    root = Path(aicomm_benchmark.__file__).parent
     assert (root/'transfer/pci_fixed_cuda.cu').is_file()
     assert (root/'ccl/ccl_correctness.hpp').is_file()
 
 def test_legacy_config_preserves_resources():
     import importlib.resources
-    import aicomm.config
+    import aicomm_benchmark.config
     import dl_comm.config
-    assert aicomm.config.__spec__.name == 'aicomm.config'
-    assert importlib.resources.files('aicomm.config').joinpath('config_spec.json').is_file()
+    assert aicomm_benchmark.config.__spec__.name == 'aicomm_benchmark.config'
+    assert importlib.resources.files('aicomm_benchmark.config').joinpath('config_spec.json').is_file()
 
 def test_legacy_module_execution():
     for name in ['dl_comm', 'dl_comm.dl_comm_main']:
@@ -52,7 +52,7 @@ def test_launcher_paths_and_spooled_root(tmp_path):
     assert 'cd aicomm' not in script
     assert '../probe_tc03.py' not in script
     assert '$REPO_ROOT/tools/probe_tc03.py' in script
-    for relative in ['tools/probe_tc03.py', 'aicomm/ccl/ccl_bench.cpp', 'aicomm/transfer/pci_fixed.cpp']:
+    for relative in ['tools/probe_tc03.py', 'aicomm_benchmark/ccl/ccl_bench.cpp', 'aicomm_benchmark/transfer/pci_fixed.cpp']:
         assert (root/relative).is_file()
     prefix = script[script.index('REPO_ROOT='):script.index('RUN=')]
     env = dict(os.environ, PBS_O_WORKDIR=str(root))

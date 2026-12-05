@@ -22,7 +22,7 @@ export OMP_NUM_THREADS=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 #      argparse ("ValueError: badly formed help string" on every aicomm run).
 #      -> use the Sept-2026 env's Python 3.12 (has headers) as the venv base.
 # Default is the ALCF project env used to validate this script; override with PYBASE.
-PYBASE=${PYBASE:-/lus/grand/projects/datascience/kaushikv/AIComm-Test-Sept2026/env/aicomm/bin/python3.12}
+PYBASE=${PYBASE:-/lus/grand/projects/datascience/kaushikv/AIComm-Test-Sept2026/env/aicomm_benchmark/bin/python3.12}
 [ -x "$PYBASE" ] || { echo "FATAL: PYBASE=$PYBASE not found; set PYBASE to a Python 3.9-3.13 with headers"; exit 2; }
 t0=$(date +%s); step(){ echo "[$(( $(date +%s)-t0 ))s] $*"; }
 INC=$("$PYBASE" -c 'import sysconfig;print(sysconfig.get_paths()["include"])')
@@ -48,7 +48,7 @@ if ldd "$SO" | grep -q "not found"; then ldd "$SO" | grep "not found"; echo "FAT
 
 step "aicomm ($SRC)"
 if [ "$SRC" = git ]; then
-  $PIP install -q --no-compile "git+https://github.com/argonne-lcf/aicomm.git"
+  $PIP install -q --no-compile "git+https://github.com/argonne-lcf/aicomm-benchmark.git"
 else
   $PIP install -q --no-compile aicomm-benchmark
 fi
@@ -58,7 +58,7 @@ import torch, mpi4py, aicomm
 from mpi4py import MPI
 print("torch", torch.__version__, "cuda", torch.version.cuda)
 print("mpi4py", mpi4py.__version__, "|", MPI.Get_library_version().splitlines()[0][:70])
-print("aicomm", aicomm.__file__)
+print("aicomm", aicomm_benchmark.__file__)
 EOF
 # Check a supplied example config when requested. Needs a git clone for
 # the example YAMLs: set AICOMM_EXAMPLE_YAML to one of them.

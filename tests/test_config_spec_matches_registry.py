@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from aicomm.comm.collectives import COLLECTIVES, init_framework_constants
+from aicomm_benchmark.comm.collectives import COLLECTIVES, init_framework_constants
 
-SPEC_PATH = Path(__file__).resolve().parents[1] / "aicomm" / "config" / "config_spec.json"
+SPEC_PATH = Path(__file__).resolve().parents[1] / "aicomm_benchmark" / "config" / "config_spec.json"
 
 
 @pytest.fixture(scope="module")
@@ -72,7 +72,7 @@ def test_movement_collectives_declare_no_op(spec):
 def test_alltoallv_requires_divisibility():
     """alltoallv splits the buffer across ranks, so it needs the same
     divisibility adjustment as alltoallsingle."""
-    from aicomm.config.validation import adjust_buffer_size_for_group_divisibility
+    from aicomm_benchmark.config.validation import adjust_buffer_size_for_group_divisibility
 
     # 1000 bytes of float32 = 250 elements, which is not divisible by 12.
     adjusted, note = adjust_buffer_size_for_group_divisibility(

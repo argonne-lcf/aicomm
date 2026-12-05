@@ -20,7 +20,7 @@
 //       -I$CCL_ROOT/include -L$CCL_ROOT/lib -lccl
 //
 // OUTPUT  one "LAYER=cpp_ccl" line per (collective, size), parseable by
-//         aicomm.osu.compare.
+//         aicomm_benchmark.osu.compare.
 
 #include <algorithm>
 #include <chrono>
@@ -81,7 +81,7 @@ static double median(std::vector<double> v) {
   return n % 2 ? v[n / 2] : 0.5 * (v[n / 2 - 1] + v[n / 2]);
 }
 
-// busbw factor per collective, matching aicomm/analysis/bandwidth.py so the
+// busbw factor per collective, matching aicomm_benchmark/analysis/bandwidth.py so the
 // C++ numbers are directly comparable with the Python layer's.
 static double busbw_factor(const std::string &op, int n) {
   if (op == "allreduce") return 2.0 * (n - 1) / n;

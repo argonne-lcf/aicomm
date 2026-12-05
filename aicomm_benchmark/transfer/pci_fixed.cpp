@@ -16,7 +16,7 @@
 //        (or: icpx -fsycl -O2 -DNO_MPI pci_fixed.cpp -o pci_fixed)
 // RUN    mpiexec -n 12 -ppn 12 ./pci_fixed
 //
-// Emits one "LAYER=cpp" line per pattern, parseable by aicomm.transfer.
+// Emits one "LAYER=cpp" line per pattern, parseable by aicomm_benchmark.transfer.
 
 #include <algorithm>
 #include <chrono>

@@ -8,7 +8,7 @@ path. AIComm's oneCCL, torch.distributed and torchcomms layers allocate
 figure and a AIComm figure therefore mixes interconnect performance with PCIe
 transfer cost and does not describe either one.
 
-``aicomm.analysis.compare_layers`` tags every row with its buffer placement
+``aicomm_benchmark.analysis.compare_layers`` tags every row with its buffer placement
 and declines to compute a ratio across placements. OSU rows serve as a
 host-path reference and an independent check on trends, not as a bound on the
 device-path layers. Stating an OSU-to-AIComm ratio requires a host-buffer

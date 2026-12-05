@@ -3,7 +3,7 @@
 **Status:** implemented; located the sendrecv_async deadlock (job 8824532)
 
 **Severity:** high — a hang destroys the evidence a benchmark run exists to produce
-**File:** `aicomm/aicomm_main.py`, `validate_on_aurora.sh`
+**File:** `aicomm_benchmark/aicomm_main.py`, `validate_on_aurora.sh`
 **Found by:** Aurora validation jobs 8824276 and 8824405
 
 ## Problem

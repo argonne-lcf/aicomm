@@ -18,7 +18,7 @@ import types
 
 import pytest
 
-from aicomm.analysis import correctness as C
+from aicomm_benchmark.analysis import correctness as C
 
 
 class _Failures:
@@ -113,8 +113,8 @@ def _run(iteration, peers, log=None):
     ``active_dist()``, which is the injection point the production code
     already uses for the torchcomms backend.
     """
-    import aicomm.analysis.correctness as mod
-    from aicomm.comm import torchcomms_backend as tcb
+    import aicomm_benchmark.analysis.correctness as mod
+    from aicomm_benchmark.comm import torchcomms_backend as tcb
 
     ctx = _context(iteration, log)
     dist = _Dist(peers)
@@ -193,7 +193,7 @@ class TestBothBoundsAreChecked:
         dist = _Dist([3, 3])
         group = _Group([0, 1, 2])
         group.comm = object()
-        from aicomm.comm import torchcomms_backend as tcb
+        from aicomm_benchmark.comm import torchcomms_backend as tcb
         prev = tcb._ACTIVE_DIST
         tcb._ACTIVE_DIST = dist
         try:

@@ -7,7 +7,7 @@ to prevent that.
 
 import pytest
 
-from aicomm.analysis.bottleneck import (
+from aicomm_benchmark.analysis.bottleneck import (
     LAYER_ORDER,
     BottleneckReport,
     Gap,

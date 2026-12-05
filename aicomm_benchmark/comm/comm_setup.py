@@ -1,7 +1,7 @@
 # Framework imports are handled dynamically
 from mpi4py import MPI
 from omegaconf import DictConfig
-from aicomm.timer import timer
+from aicomm_benchmark.timer import timer
 import os
 
 

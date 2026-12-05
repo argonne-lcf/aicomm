@@ -76,7 +76,7 @@ a limitation can be localised.
 | Layer | Mechanism | Status |
 | --- | --- | --- |
 | SYCL (C++) | the reference `pci.cpp`, compiled with `icpx -fsycl` | available |
-| PyTorch | `aicomm.transfer.measure` via `tensor.copy_` | implemented |
+| PyTorch | `aicomm_benchmark.transfer.measure` via `tensor.copy_` | implemented |
 | torchcomms | same path, torchcomms build | pending the 0.3.0 build |
 | OSU | — | **not available**, see below |
 
@@ -90,7 +90,7 @@ than a host-to-host number relabelled as H2D.
 ## Usage
 
 ```python
-from aicomm.transfer import measure, format_table
+from aicomm_benchmark.transfer import measure, format_table
 
 results = measure(torch, device, nbytes=1 << 30, iterations=10,
                   pinned=True, dist=dist, world_size=world_size)

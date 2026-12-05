@@ -22,7 +22,7 @@ class AICOMMLogger:
      
     __instance = None
 
-    def __init__(self, log_file="aicomm.log", log_dir=None):
+    def __init__(self, log_file="aicomm_benchmark.log", log_dir=None):
         if AICOMMLogger.__instance is not None:
             raise Exception(f"Class {self.__class__.__name__} is a singleton!")
         
@@ -59,7 +59,7 @@ class AICOMMLogger:
         AICOMMLogger.__instance = self
     
     @staticmethod
-    def get_instance(log_file="aicomm.log", log_dir=None):
+    def get_instance(log_file="aicomm_benchmark.log", log_dir=None):
         if AICOMMLogger.__instance is None:
             AICOMMLogger(log_file=log_file, log_dir=log_dir)
         return AICOMMLogger.__instance.logger

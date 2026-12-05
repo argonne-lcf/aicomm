@@ -1,18 +1,18 @@
 """Correctness verification for AIComm collectives.
 
 Every checker below derives its expected result from the *rank-dependent*
-payload produced by :mod:`aicomm.verify.payload`, so that a collective which
+payload produced by :mod:`aicomm_benchmark.verify.payload`, so that a collective which
 transferred nothing, transferred the wrong chunk, or shuffled the rank order is
 detected. See ``docs/fixes/01-rank-dependent-verification.md``.
 
 All checkers:
   * compute a local verdict,
   * reduce the verdict across the group so a failure on any rank is reported,
-  * record the outcome in :mod:`aicomm.verify.failures` so the run can exit
+  * record the outcome in :mod:`aicomm_benchmark.verify.failures` so the run can exit
     nonzero (``docs/fixes/04-fail-loudly.md``).
 """
 
-from aicomm.verify import (
+from aicomm_benchmark.verify import (
     build_payload,
     scatter_source,
     position_term,
@@ -203,7 +203,7 @@ def _check_barrier(context, group=None, group_type=None, group_id=None):
     # torch.distributed cannot reduce over.
     import torch.distributed as dist
     if getattr(group, "comm", None) is not None:
-        from aicomm.comm import torchcomms_backend as _tcb
+        from aicomm_benchmark.comm import torchcomms_backend as _tcb
         active = _tcb.active_dist()
         if active is not None:
             dist = active
@@ -268,7 +268,7 @@ def check_collective_correctness(context, tensor_after, collective_name, op=None
     # same adapter the run used, so the checker talks to the communicator that
     # actually carried the data.
     if getattr(group, "comm", None) is not None:
-        from aicomm.comm import torchcomms_backend as _tcb
+        from aicomm_benchmark.comm import torchcomms_backend as _tcb
         active = _tcb.active_dist()
         if active is not None:
             dist = active
@@ -519,7 +519,7 @@ def _check_alltoallv(context, t, op, group, gid, result, dist, torch, label):
     assigned to r. Because all ranks compute the same split table, the
     expected content of each received chunk is fully determined.
     """
-    from aicomm.comm.collectives import _uneven_splits
+    from aicomm_benchmark.comm.collectives import _uneven_splits
 
     group_ranks, world_size, root, my_index = _group_info(dist, group)
     if result is None:

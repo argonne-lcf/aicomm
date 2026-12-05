@@ -17,7 +17,7 @@ def parse_buffer_size(size_str: str) -> int:
 
 
 def validate_and_calculate_buffer_size(payload_config, mode_name: str, log=None, mpi_rank: int = 0) -> tuple[int, int, bool]:
-    from aicomm.comm import DTYPES
+    from aicomm_benchmark.comm import DTYPES
     has_errors = False
     
     if not hasattr(payload_config, 'dtype'):
@@ -280,7 +280,7 @@ class ConfigValidator:
 
         # Validate operation is provided for collectives that need it
         if not has_errors:
-            from aicomm.comm import OPS_NEED_REDUCE, OP_MAP
+            from aicomm_benchmark.comm import OPS_NEED_REDUCE, OP_MAP
             
             # Get the collective config for this mode - in old structure it's directly in implementation_config
             coll_cfg = implementation_config.collective
@@ -379,7 +379,7 @@ class ConfigValidator:
             # allowed a job launched with a different -ppn than the config
             # describes to run with silently orphaned ranks.
             # See docs/fixes/03-rank-topology-validation.md
-            from aicomm.config.topology import validate_rank_topology
+            from aicomm_benchmark.config.topology import validate_rank_topology
             ok, _messages = validate_rank_topology(
                 comm_mode, config_section, mpi_size, mpi_rank, log, strict=True)
             if not ok:
